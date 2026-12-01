@@ -39,10 +39,10 @@ migrate:
 	docker compose exec api rails db:migrate
 
 seed:
-	docker compose exec api rails db:seed
+	@echo 'SEED_DB=false WAJIB: db:seed DIMATIKAN (login via SSO Nathara).' >&2; exit 1
 
 demo-data:
-	docker compose exec api rails fixflow:demo_data
+	@echo 'demo_data DIMATIKAN (SEED_DB=false).' >&2; exit 1
 
 console:
 	docker compose exec api rails console
@@ -50,11 +50,11 @@ console:
 # A gzipped dump of the production database, in this folder (git ignores it). The server also makes one every night
 # (Settings, Data Retention). Restore it with: make restore FROM=backup_YYYYMMDD.sql.gz CONFIRM=yes
 backup:
-	$(PROD) exec -T db pg_dump -U fixflow --no-owner --no-acl fixflow_production | gzip > backup_$(shell date +%Y%m%d).sql.gz
+	$(PROD) exec -T api rails fixflow:backup # DB sentral staging-postgres-18; JANGAN pg_dump ke service db per-app
 
 # Replaces the WHOLE production database with a backup: the web app and the worker are stopped, the restore runs, they start again.
 #   make restore FROM=latest CONFIRM=yes                                  the newest nightly backup in the file storage
-#   make restore FROM=fixflow_20261018_030000.sql.gz CONFIRM=yes          a named one from the file storage
+#   make restore FROM=nathara-uams_20261018_030000.sql.gz CONFIRM=yes      a named one from the file storage
 #   make restore FROM=backup_20261018.sql.gz CONFIRM=yes                  a file in this folder (from `make backup`, or downloaded)
 # The restore is one transaction: if it fails, the database is exactly as it was.
 restore:

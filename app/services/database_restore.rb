@@ -40,7 +40,7 @@ class DatabaseRestore
   end
 
   # How the restored database compares with this version of the code: :current, :behind (run db:migrate) or :ahead
-  # (the backup is from a newer FixFlow than this one). => [status, versions that differ]
+  # (the backup is from a newer Nathara UAMS than this one). => [status, versions that differ]
   def self.migration_status
     pool = ActiveRecord::Base.connection_pool
     in_database = pool.migration_context.get_all_versions
@@ -54,9 +54,9 @@ class DatabaseRestore
   # What to tell the person who restored, given migration_status.
   def self.migration_advice(status, versions)
     case status
-    when :behind then "The backup is from an older FixFlow: #{versions.size} database changes are still to apply. Run: rails db:migrate"
-    when :ahead then "WARNING: the backup is from a NEWER FixFlow (#{versions.size} changes this version does not know). Upgrade first."
-    else "The database matches this version of FixFlow."
+    when :behind then "The backup is from an older Nathara UAMS: #{versions.size} database changes are still to apply. Run: rails db:migrate"
+    when :ahead then "WARNING: the backup is from a NEWER Nathara UAMS (#{versions.size} changes this version does not know). Upgrade first."
+    else "The database matches this version of Nathara UAMS."
     end
   end
 

@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Api::V1::Ai::Assist", type: :request do
   let(:organization) { create(:organization) }
-  let(:user)          { create(:user, organization: organization, role: "technician") }
+  let(:user)          { create(:user, :admin, organization: organization, role: "technician") }
   let(:asset)          { create(:asset, organization: organization) }
   let(:work_order)     { create(:work_order, organization: organization, asset: asset) }
 

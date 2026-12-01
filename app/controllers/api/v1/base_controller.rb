@@ -5,9 +5,8 @@ module Api
       include WorkOrderVisibility
       include Pundit::Authorization
 
-      before_action :authenticate_user!
+      before_action :authenticate_sso!
       before_action :set_current_context
-      before_action :require_two_factor_when_company_does
       around_action :use_organization_time_zone
       around_action :use_language
 
@@ -61,14 +60,64 @@ module Api
 
       private
 
-      # A company can require two-factor sign-in (Settings, Advanced). Until a person has set it up they can reach only
-      # the set-up screens; the controllers for those skip this.
-      def require_two_factor_when_company_does
-        return unless current_user && current_organization&.require_two_factor? && !current_user.two_factor_enabled?
-        return if current_user.directory_managed? # the company directory asks for the second factor
+      # ── SSO guard ─────────────────────────────────────────────────────────
+      # Satu-satunya gerbang akses: sesi aplikasi dari SSO pusat.
+      # Guard kanonis (exact-match, case-sensitive, default-deny):
+      #   role == 'admin' AND scope == 'UAMS'
+      # Selain itu -> 403 jelas + audit. Tanpa/tak-valid sesi -> 401.
+      def authenticate_sso!
+        unless SsoConfig.session_configured?
+          return render_error("SSO belum dikonfigurasi", :service_unavailable, code: "SSO_NOT_CONFIGURED")
+        end
 
-        render_error("Your company requires two-factor sign-in. Set it up under Settings, Security.", :forbidden,
-                     code: "TWO_FACTOR_SETUP_REQUIRED")
+        session = read_sso_session
+        user = session && sso_user(session)
+
+        if user.nil?
+          return render_error("Belum login. Masuk via SSO Nathara.",
+                              :unauthorized, code: "SSO_UNAUTHORIZED")
+        end
+
+        Current.api_key_name = nil
+        @current_user = user
+        @current_scope = session[:data]["scope"].to_s
+
+        # Re-check mapping lokal per-TTL (single source = tabel users; edit
+        # admin berlaku tanpa login ulang).
+        if session[:recheck]
+          fresh = User.find_by(id: user.id)
+          if fresh.nil? || !fresh.active?
+            ::Sso::Session.clear(cookies)
+            return render_error("Akun tidak aktif", :forbidden, code: "SSO_ACCOUNT_INACTIVE")
+          end
+          @current_user = user = fresh
+          ::Sso::Session.issue(cookies, user, scope: @current_scope.presence || SsoConfig::APP_SCOPE)
+        end
+
+        return if user.role == "admin" && @current_scope == SsoConfig::APP_SCOPE
+
+        Rails.logger.warn("[SSO] sso.login.denied user=#{user.id} email=#{user.email} role=#{user.role} scope=#{@current_scope}")
+        begin
+          ActivityLogService.log(action: "sso.login.denied", resource: user, user: user,
+                                 metadata: { role: user.role, scope: @current_scope })
+        rescue StandardError
+          nil
+        end
+        render_error("Akun ini tidak memiliki akses UAMS. Hubungi admin.",
+                     :forbidden, code: "SSO_ACCESS_DENIED")
+      end
+
+      def current_user = @current_user
+
+      def read_sso_session
+        ::Sso::Session.read(cookies)
+      rescue ::Sso::Session::NotConfigured
+        nil
+      end
+
+      def sso_user(session)
+        user = User.find_by(id: session[:data]["uid"])
+        (user if user&.active?)
       end
 
       def set_current_context

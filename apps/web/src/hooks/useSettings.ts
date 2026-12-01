@@ -31,23 +31,6 @@ export function useUpdateProfile() {
   })
 }
 
-export function useChangePassword() {
-  const clearAuth = useAuthStore((s) => s.clearAuth)
-  const navigate = useNavigate()
-  return useMutation({
-    mutationFn: settingsApi.profile.changePassword,
-    // The server signs the user out everywhere, this session included, so go to sign-in.
-    onSuccess: () => {
-      toast.success(t('settings.toast.password_changed'))
-      clearAuth()
-      queryClient.clear()
-      navigate('/login')
-    },
-    onError: (error: AxiosError<{ error?: { message?: string } }>) =>
-      toast.error(error.response?.data?.error?.message ?? t('settings.toast.password_failed')),
-  })
-}
-
 export function useSessions() {
   return useQuery({
     queryKey: ['sessions'],

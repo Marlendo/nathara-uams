@@ -10,5 +10,5 @@ export const env = {
 
 // In production, warn if API URL is default
 if (import.meta.env.PROD && !import.meta.env.VITE_API_URL) {
-  console.warn('[FixFlow] VITE_API_URL not set — using default localhost')
+  console.warn('[Nathara UAMS] VITE_API_URL not set — using default localhost')
 }

@@ -11,7 +11,6 @@ export function setOnline(online: boolean) {
 export function signInAs(id: number, role: Role = 'technician', fullName = 'Tess Tech') {
   useAuthStore.setState({
     user: { id, email: `u${id}@acme.com`, full_name: fullName, role, organization_id: 1 } as never,
-    token: 't',
     isAuthenticated: true,
   })
   offlineQueue.getSnapshot()
@@ -20,7 +19,7 @@ export function signInAs(id: number, role: Role = 'technician', fullName = 'Tess
 /** A clean device: nobody signed in, nothing stored, online. */
 export function resetDevice() {
   localStorage.clear()
-  useAuthStore.setState({ user: null, token: null, isAuthenticated: false })
+  useAuthStore.setState({ user: null, isAuthenticated: false })
   offlineQueue.getSnapshot() // forget whatever the last test left in memory
   setOnline(true)
 }

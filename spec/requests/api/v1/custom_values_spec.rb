@@ -4,7 +4,7 @@ require "rails_helper"
 RSpec.describe "Custom field values", type: :request do
   let(:org)        { create(:organization) }
   let(:manager)    { create(:user, :manager, organization: org) }
-  let(:technician) { create(:user, organization: org) }
+  let(:technician) { create(:user, :admin, organization: org) }
   let(:requester)  { create(:user, :requester, organization: org) }
   let!(:centre)    { create(:custom_field, :required, organization: org, label: "Cost centre") }
   let(:asset)      { create(:asset, organization: org) }

@@ -63,7 +63,7 @@ function ResultTable({ table, name }: { table: PluginTable; name: string }) {
   )
 }
 
-/** Any report a plugin adds: the plugin only says what the table holds, and FixFlow draws it, and offers the CSV. */
+/** Any report a plugin adds: the plugin only says what the table holds, and Nathara UAMS draws it, and offers the CSV. */
 export function PluginReportPage() {
   const { t } = useTranslation()
   const { plugin = '', report = '' } = useParams()

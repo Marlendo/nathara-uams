@@ -6,8 +6,8 @@ require "rails_helper"
 RSpec.describe "Work order report figures", type: :request do
   let(:org)     { create(:organization, settings: { "timezone" => "Asia/Colombo" }) }
   let(:manager) { create(:user, :manager, organization: org) }
-  let(:alice)   { create(:user, organization: org, first_name: "Alice", last_name: "Silva") }
-  let(:bob)     { create(:user, organization: org, first_name: "Bob", last_name: "Perera") }
+  let(:alice)   { create(:user, :admin, organization: org, first_name: "Alice", last_name: "Silva") }
+  let(:bob)     { create(:user, :admin, organization: org, first_name: "Bob", last_name: "Perera") }
   let(:place)   { create(:location, organization: org, name: "Plant 1") }
   let(:pump)    { create(:asset, organization: org, name: "Pump", location: place) }
   let(:press)   { create(:asset, organization: org, name: "Press") }

@@ -25,7 +25,7 @@ function makeWrapper() {
 
 describe('useRealtimeReadings', () => {
   beforeEach(() => {
-    useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Admin', role: 'admin', organization_id: 1, created_at: '' }, token: 'tok', isAuthenticated: true })
+    useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Admin', role: 'admin', organization_id: 1, created_at: '' }, isAuthenticated: true })
     server.use(
       http.get('/api/v1/assets/1/sensor_readings', () =>
         HttpResponse.json({ sensor_readings: mockReadings }),

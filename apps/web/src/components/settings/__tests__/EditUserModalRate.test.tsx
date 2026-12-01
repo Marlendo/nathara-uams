@@ -14,7 +14,7 @@ vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn(), info: vi.f
 const target = { id: 5, email: 't@acme.com', full_name: 'Tom Tech', first_name: 'Tom', last_name: 'Tech', role: 'technician', organization_id: 1, hourly_rate: 45 } as User
 
 function signInAs(role: Role) {
-  useAuthStore.setState({ user: { id: 1, email: 'a@b.c', full_name: 'Ada', role, organization_id: 1 } as never, token: 't', isAuthenticated: true })
+  useAuthStore.setState({ user: { id: 1, email: 'a@b.c', full_name: 'Ada', role, organization_id: 1 } as never, isAuthenticated: true })
 }
 
 function renderModal(user: User = target) {

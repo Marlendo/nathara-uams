@@ -20,16 +20,16 @@ describe('authStore', () => {
     expect(useAuthStore.getState().user).toBeNull()
   })
 
-  it('setAuth sets user and token', () => {
-    useAuthStore.getState().setAuth(mockUser, 'test-token')
+  it('setAuth sets user without token (sesi = cookie httpOnly)', () => {
+    useAuthStore.getState().setAuth(mockUser)
     const state = useAuthStore.getState()
     expect(state.isAuthenticated).toBe(true)
     expect(state.user).toEqual(mockUser)
-    expect(state.token).toBe('test-token')
+    expect((state as unknown as Record<string, unknown>).token).toBeUndefined()
   })
 
   it('clearAuth resets state', () => {
-    useAuthStore.getState().setAuth(mockUser, 'test-token')
+    useAuthStore.getState().setAuth(mockUser)
     useAuthStore.getState().clearAuth()
     const state = useAuthStore.getState()
     expect(state.isAuthenticated).toBe(false)
@@ -37,7 +37,7 @@ describe('authStore', () => {
   })
 
   it('updateUser merges partial update', () => {
-    useAuthStore.getState().setAuth(mockUser, 'test-token')
+    useAuthStore.getState().setAuth(mockUser)
     useAuthStore.getState().updateUser({ full_name: 'Updated Name' })
     expect(useAuthStore.getState().user?.full_name).toBe('Updated Name')
     expect(useAuthStore.getState().user?.email).toBe('admin@demo.com')

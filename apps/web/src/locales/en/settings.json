@@ -91,7 +91,8 @@
       "title": "Security",
       "description": "How you sign in to your account",
       "sessions_help": "The browsers and phones signed in to your account, with when each was last used, and a way to sign any of them out. Your password is changed there too.",
-      "open_profile": "Open My Profile →"
+      "open_profile": "Open My Profile →",
+      "sso_managed": "Accounts are managed through SSO Nathara. Password and local two-factor sign-in are disabled."
     },
     "localization": {
       "title": "Localization",

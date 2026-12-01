@@ -53,7 +53,7 @@ class SavedReportRun
   # The controller asks Devise who is signed in; here it is the person who saved the report.
   def signed_in_as(person)
     Module.new do
-      define_method(:authenticate_user!) { |*| true }
+      define_method(:authenticate_sso!) { |*| true }
       define_method(:current_user) { person }
       define_method(:user_signed_in?) { true }
     end

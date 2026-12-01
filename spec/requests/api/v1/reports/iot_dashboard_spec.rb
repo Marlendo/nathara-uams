@@ -4,7 +4,7 @@ require "rails_helper"
 RSpec.describe "IoT dashboard", type: :request do
   let(:org)        { create(:organization) }
   let(:manager)    { create(:user, :manager, organization: org) }
-  let(:technician) { create(:user, organization: org) }
+  let(:technician) { create(:user, :admin, organization: org) }
   let(:pump)       { create(:asset, organization: org, name: "Pump 3", location: create(:location, organization: org)) }
   let(:fan)        { create(:asset, organization: org, name: "Fan 1") }
 

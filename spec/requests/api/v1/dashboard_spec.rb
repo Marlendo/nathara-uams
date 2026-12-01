@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "GET /api/v1/dashboard", type: :request do
   let(:org)     { create(:organization) }
   let(:manager) { create(:user, :manager, organization: org) }
-  let(:tech)    { create(:user, organization: org) }
+  let(:tech)    { create(:user, :admin, organization: org) }
   let(:req_user){ create(:user, :requester, organization: org) }
 
   describe "admin/manager view" do

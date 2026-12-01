@@ -14,18 +14,19 @@ type WOChannelEvent =
 // Subscribes to ActionCable work_order_channel and handles real-time updates
 export function useWorkOrderChannel() {
   const qc = useQueryClient()
-  const { user, token } = useAuthStore()
+  const { user, isAuthenticated } = useAuthStore()
 
   useEffect(() => {
-    if (!token || !user) return
+    if (!isAuthenticated || !user) return
 
     let subscription: { unsubscribe: () => void } | null = null
 
     const connect = async () => {
       try {
         const { createConsumer } = await import('@rails/actioncable')
+        // Cookie sesi httpOnly "uams-sso" ikut handshake WebSocket otomatis.
         const cable = createConsumer(
-          `${import.meta.env.VITE_WS_URL ?? 'ws://localhost:3000'}/cable?token=${token}`,
+          `${import.meta.env.VITE_WS_URL ?? 'ws://localhost:3000'}/cable`,
         )
 
         subscription = cable.subscriptions.create('WorkOrderChannel', {
@@ -55,5 +56,5 @@ export function useWorkOrderChannel() {
 
     connect()
     return () => subscription?.unsubscribe()
-  }, [qc, token, user])
+  }, [qc, isAuthenticated, user])
 }

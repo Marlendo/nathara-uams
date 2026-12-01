@@ -1,38 +1,21 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { CheckCircle2, Circle, Sparkles, Upload, X } from 'lucide-react'
+import { CheckCircle2, Circle, Upload, X } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent } from '@/components/ui/Card'
-import { useDismissGettingStarted, useGettingStarted, useLoadSampleData, useRemoveSampleData, useSampleData } from '@/hooks/useSampleData'
+import { useDismissGettingStarted, useGettingStarted } from '@/hooks/useGettingStarted'
 
 /**
  * The first three things to do, ticked off from what is really in the install, for the administrator.
- * Also says when what is on screen is sample data, and offers to remove it.
+ * (Sample-data demo DIMATIKAN: SEED_DB=false; kontroler sample dihapus di BE.)
  */
 export function GettingStarted() {
   const { t } = useTranslation()
   const { data: guide } = useGettingStarted()
-  const { data: sample } = useSampleData()
   const dismiss = useDismissGettingStarted()
-  const load = useLoadSampleData()
-  const remove = useRemoveSampleData()
-
-  const removeSample = () => {
-    if (!confirm(t('dashboard.start.confirm_remove'))) return
-    remove.mutate()
-  }
 
   return (
     <>
-      {sample?.loaded && (
-        <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-900/10 dark:text-amber-300">
-          <span className="flex items-center gap-2"><Sparkles className="h-4 w-4" /> {t('dashboard.start.sample_note')}</span>
-          <Button size="sm" variant="outline" onClick={removeSample} disabled={remove.isPending}>
-            {remove.isPending ? t('dashboard.start.removing') : t('dashboard.start.remove')}
-          </Button>
-        </div>
-      )}
-
       {guide && !guide.dismissed && !guide.all_done && (
         <Card>
           <CardContent className="space-y-4 p-5">
@@ -61,11 +44,6 @@ export function GettingStarted() {
 
             <div className="flex flex-wrap items-center gap-2 border-t border-gray-100 pt-3 dark:border-gray-700">
               <Link to="/import"><Button size="sm" variant="ghost"><Upload className="h-4 w-4" /> {t('dashboard.start.import')}</Button></Link>
-              {!sample?.loaded && (
-                <Button size="sm" variant="ghost" onClick={() => load.mutate()} disabled={load.isPending}>
-                  <Sparkles className="h-4 w-4" /> {load.isPending ? t('dashboard.start.adding') : t('dashboard.start.add')}
-                </Button>
-              )}
             </div>
           </CardContent>
         </Card>

@@ -2,12 +2,12 @@
   "apiKeys": {
     "modal": {
       "title": "Create API Key",
-      "description": "API keys let other programs and devices use FixFlow: send it sensor readings, read your work orders and assets, or change them."
+      "description": "API keys let other programs and devices use Nathara UAMS: send it sensor readings, read your work orders and assets, or change them."
     },
     "scopes": {
       "title": "What this key may do",
       "iot": "Send sensor readings",
-      "iot_hint": "For gateways and sensors that send readings to FixFlow.",
+      "iot_hint": "For gateways and sensors that send readings to Nathara UAMS.",
       "read": "Read work orders, assets, locations and parts",
       "read_hint": "For dashboards and other programs that only look. They use the public API.",
       "write": "Also create and change work orders and assets",
@@ -33,9 +33,9 @@
     },
     "webhooks": {
       "title": "Webhooks have their own page",
-      "body": "Webhooks are messages FixFlow sends to other systems when something happens, such as a work order being completed. Set them up under Settings, Webhooks.",
+      "body": "Webhooks are messages Nathara UAMS sends to other systems when something happens, such as a work order being completed. Set them up under Settings, Webhooks.",
       "open": "Open Webhooks",
-      "keys_note": "Programs that read or change data in FixFlow, such as n8n or Zapier calling it, use API keys with the read or write scope. Make one on the API Keys tab."
+      "keys_note": "Programs that read or change data in Nathara UAMS, such as n8n or Zapier calling it, use API keys with the read or write scope. Make one on the API Keys tab."
     }
   }
 }

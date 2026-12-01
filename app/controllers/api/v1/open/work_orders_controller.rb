@@ -77,7 +77,7 @@ details: { steps: work_order.incomplete_required_steps.pluck("step") })
 
           if %w[start complete].include?(event) && work_order.approval_needed?
             work_order.request_approval!
-            return render_error("A manager has to approve this work order in FixFlow first: it costs more than the company's " \
+            return render_error("A manager has to approve this work order in Nathara UAMS first: it costs more than the company's " \
                                 "approval limit. The managers have been asked.", :unprocessable_entity, code: "APPROVAL_REQUIRED")
           end
           if event == "assign" && work_order.assignee_id.blank?

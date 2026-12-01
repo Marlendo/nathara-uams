@@ -1,6 +1,6 @@
 import { apiClient } from './client'
 
-/** A place FixFlow sends a message when something happens. The secret that signs the messages is never part of this. */
+/** A place Nathara UAMS sends a message when something happens. The secret that signs the messages is never part of this. */
 export interface Webhook {
   id: number
   name: string
@@ -8,11 +8,11 @@ export interface Webhook {
   events: string[]
   /** Switched on by an administrator. */
   active: boolean
-  /** On, and not switched off by FixFlow for failing. */
+  /** On, and not switched off by Nathara UAMS for failing. */
   enabled: boolean
   consecutive_failures: number
   disabled_at: string | null
-  /** Why FixFlow switched it off, in words. */
+  /** Why Nathara UAMS switched it off, in words. */
   disabled_reason: string | null
   last_delivery_at: string | null
   created_at: string
@@ -58,7 +58,7 @@ export const webhooksApi = {
   remove: (id: number) => apiClient.delete(`/webhooks/${id}`),
   /** A new secret, shown once; the old one stops signing at once. */
   rotateSecret: (id: number) => apiClient.post<{ webhook: Webhook; secret: string }>(`/webhooks/${id}/rotate_secret`).then((r) => r.data),
-  /** Switch on again after FixFlow switched it off for failing. */
+  /** Switch on again after Nathara UAMS switched it off for failing. */
   enable: (id: number) => apiClient.post<{ webhook: Webhook }>(`/webhooks/${id}/enable`).then((r) => r.data),
   /** Sends a test message now and answers with what the receiver said. */
   test: (id: number) => apiClient.post<{ delivery: WebhookDelivery }>(`/webhooks/${id}/test`).then((r) => r.data),

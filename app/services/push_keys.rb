@@ -39,7 +39,7 @@ module PushKeys
     app_url = env["APP_URL"].to_s
     return app_url if app_url.start_with?("https://")
 
-    "mailto:#{env.fetch('MAILER_FROM', 'noreply@fixflow.dev')}"
+    "mailto:#{env.fetch('MAILER_FROM', 'noreply@uams.nathara.ac.id')}"
   end
 
   def self.vapid(env = ENV) = pair.merge(subject: subject(env))

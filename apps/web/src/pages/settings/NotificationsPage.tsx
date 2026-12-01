@@ -213,7 +213,7 @@ function PreferencesForm({ saved }: { saved: NotificationPreferences }) {
             <div>
               <h2 className="font-semibold text-gray-900 dark:text-gray-100">Alert sound on this device</h2>
               <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
-                Play a sound when a critical sensor alert arrives while FixFlow is open. Applies to this browser only.
+                Play a sound when a critical sensor alert arrives while Nathara UAMS is open. Applies to this browser only.
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -241,7 +241,7 @@ function PushDeviceCard() {
           <div>
             <h2 className="font-semibold text-gray-900 dark:text-gray-100">Push notifications on this device</h2>
             <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
-              A message on this phone or computer when work is assigned to you, even while FixFlow is closed. Turn it on in each browser or phone you want it on.
+              A message on this phone or computer when work is assigned to you, even while Nathara UAMS is closed. Turn it on in each browser or phone you want it on.
             </p>
           </div>
           {push.supported === 'supported' && !push.loading && (
@@ -259,12 +259,12 @@ function PushDeviceCard() {
 
         {push.supported === 'unsupported' && (
           <p role="status" className="text-sm text-gray-600 dark:text-gray-400">
-            This browser cannot receive push notifications. On an iPhone or iPad, add FixFlow to the Home Screen first and open it from there.
+            This browser cannot receive push notifications. On an iPhone or iPad, add Nathara UAMS to the Home Screen first and open it from there.
           </p>
         )}
         {push.supported === 'insecure' && (
           <p role="status" className="text-sm text-amber-700 dark:text-amber-300">
-            Push notifications need a secure address (https://). Ask whoever looks after this FixFlow server to turn on HTTPS.
+            Push notifications need a secure address (https://). Ask whoever looks after this Nathara UAMS server to turn on HTTPS.
           </p>
         )}
         {push.supported === 'supported' && push.permission === 'denied' && !push.enabled && (

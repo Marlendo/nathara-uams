@@ -2,7 +2,7 @@
   "ai": {
     "page": {
       "title": "IA",
-      "description": "Elija qué proveedor de IA usa el asistente de FixFlow. La IA está desactivada hasta que elija uno.",
+      "description": "Elija qué proveedor de IA usa el asistente de Nathara UAMS. La IA está desactivada hasta que elija uno.",
       "denied": "Acceso denegado. Solo los administradores pueden gestionar los ajustes de IA.",
       "load_failed": "No se pudieron cargar los ajustes de IA.",
       "try_again": "Reintentar"
@@ -36,20 +36,20 @@
       "model_local_help": "El nombre del modelo que sirve el programa, por ejemplo llama3.1.",
       "base_url": "Dirección",
       "base_url_openai_compatible": "La dirección del servicio, terminada en /v1. Debe empezar por https://. Por ejemplo https://api.openai.com/v1.",
-      "base_url_local": "Donde escucha el programa. Ollama: http://localhost:11434/v1. Si FixFlow se ejecuta en Docker y el modelo en la misma máquina, use http://host.docker.internal:11434/v1.",
+      "base_url_local": "Donde escucha el programa. Ollama: http://localhost:11434/v1. Si Nathara UAMS se ejecuta en Docker y el modelo en la misma máquina, use http://host.docker.internal:11434/v1.",
       "api_key": "Clave",
       "api_key_optional": "Clave (si la pide)",
       "api_key_saved": "Guardada. Déjelo en blanco para conservarla.",
       "api_key_note": "Se guarda cifrada y no se vuelve a mostrar. Solo se envía a {{where}}.",
       "api_key_host": "Si cambia la dirección a otro servidor, vuelva a escribir la clave: una clave pertenece al servidor para el que se dio.",
-      "api_key_environment": "La clave está en el archivo .env del servidor. Escríbala aquí para pasarla a FixFlow."
+      "api_key_environment": "La clave está en el archivo .env del servidor. Escríbala aquí para pasarla a Nathara UAMS."
     },
     "privacy": {
       "title": "Adónde van sus datos",
       "none": "No se envía nada a ninguna parte.",
       "anthropic": "Los detalles de las órdenes de trabajo se envían al servicio de Anthropic (api.anthropic.com) cuando alguien usa el asistente. Lea los términos de Anthropic para ver cómo los trata.",
       "openai_compatible": "Los detalles de las órdenes de trabajo se envían por internet al servicio en {{where}} cuando alguien usa el asistente. Lea los términos de ese servicio para ver cómo los trata.",
-      "local": "Los detalles de las órdenes de trabajo se envían solo a {{where}}, que FixFlow ha comprobado que está en este servidor o en una red privada. FixFlow no puede ver qué hace esa máquina con ellos.",
+      "local": "Los detalles de las órdenes de trabajo se envían solo a {{where}}, que Nathara UAMS ha comprobado que está en este servidor o en una red privada. Nathara UAMS no puede ver qué hace esa máquina con ellos.",
       "sent_title": "Datos enviados",
       "sent": "Nombres de activos, títulos y descripciones de órdenes de trabajo, listas de verificación, notas de trabajos anteriores, texto de los manuales adjuntos y recuentos de lo que está abierto en un activo (órdenes de trabajo, alertas de sensores, lecturas inusuales)",
       "not_sent_title": "Datos que NO se envían",
@@ -64,7 +64,7 @@
       "test_failed": "La prueba no funcionó.",
       "save_failed": "No se pudieron guardar los ajustes.",
       "remove": "Olvidar estos ajustes",
-      "remove_confirm": "¿Olvidar los ajustes de IA? FixFlow dejará de usar el proveedor y olvidará todas las claves guardadas.",
+      "remove_confirm": "¿Olvidar los ajustes de IA? Nathara UAMS dejará de usar el proveedor y olvidará todas las claves guardadas.",
       "pick_first": "Elija primero un proveedor."
     },
     "toast": {
@@ -73,7 +73,7 @@
     },
     "features": {
       "title": "Qué impulsa",
-      "assist": "FixFlow Assist: un chat en cada orden de trabajo que responde con el historial y los manuales del activo",
+      "assist": "Nathara UAMS Assist: un chat en cada orden de trabajo que responde con el historial y los manuales del activo",
       "needs_ai": "Elija un proveedor arriba para usarlas.",
       "label": {
         "priority": "Sugerir una prioridad para las órdenes de trabajo nuevas",

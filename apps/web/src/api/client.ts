@@ -5,15 +5,11 @@ import { clearApiCache } from '@/lib/apiCache'
 export const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api/v1',
   headers: { 'Content-Type': 'application/json' },
+  // Cookie sesi httpOnly "uams-sso" ikut terkirim (satu domain, SameSite=Lax).
+  withCredentials: true,
 })
 
-apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
-  const token = localStorage.getItem('auth_token')
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`
-  }
-  return config
-})
+apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => config)
 
 apiClient.interceptors.response.use(
   (response) => response,
@@ -22,9 +18,8 @@ apiClient.interceptors.response.use(
       toast.error('Rate limit exceeded. Please slow down.')
     } else if (error.response && error.response.status >= 500) {
       toast.error('Server error. Please try again later.')
-    } else if (error.response?.status === 401 && error.config?.url !== '/auth/directory') {
-      // (A note for the company sign-in that did not hold up is answered on its own page, not by reloading the sign-in screen.)
-      localStorage.removeItem('auth_token')
+    } else if (error.response?.status === 401 && !window.location.pathname.startsWith('/login')) {
+      // Sesi SSO habis/tidak valid: kembali ke pintu SSO (tanpa simpan token di JS).
       clearApiCache()
       window.location.href = '/login'
     }

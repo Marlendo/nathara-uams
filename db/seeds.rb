@@ -11,4 +11,5 @@ end
 
 puts ""
 puts "✅  Demo data seeded!"
-logins.each { |email| puts "    #{email.ljust(17)} / #{DemoDataService::DEMO_PASSWORD}" }
+puts "(login via SSO pusat Nathara; demo accounts have NO local password)"
+logins.each { |email| puts "    #{email}" }

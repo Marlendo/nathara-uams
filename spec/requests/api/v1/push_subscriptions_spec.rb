@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Push subscriptions", type: :request do
   let(:org)     { create(:organization) }
-  let(:user)    { create(:user, organization: org) }
+  let(:user)    { create(:user, :admin, organization: org) }
   let(:browser) { fake_browser }
   let(:android_chrome) { "Mozilla/5.0 (Linux; Android 14) Chrome/130.0 Mobile Safari/537.36" }
 
@@ -26,7 +26,7 @@ RSpec.describe "Push subscriptions", type: :request do
     end
 
     it "does not show another person's browsers" do
-      subscribe(as: create(:user, organization: org))
+      subscribe(as: create(:user, :admin, organization: org))
       get "/api/v1/push_subscriptions", headers: auth_headers_for(user)
 
       expect(json_body["subscriptions"]).to eq([])
@@ -51,7 +51,7 @@ RSpec.describe "Push subscriptions", type: :request do
 
     it "takes the same browser again without making a second row, and gives it to whoever is signed in on it now" do
       subscribe
-      other = create(:user, organization: org)
+      other = create(:user, :admin, organization: org)
 
       expect { subscribe(as: other) }.not_to change(PushSubscription, :count)
 
@@ -78,7 +78,7 @@ RSpec.describe "Push subscriptions", type: :request do
     end
 
     it "does not let a request choose whose browser it is, or the failure count" do
-      stranger = create(:user, organization: org)
+      stranger = create(:user, :admin, organization: org)
       crafted = browser.subscription_json.merge(user_id: stranger.id, failures: 9)
       post "/api/v1/push_subscriptions", params: { subscription: crafted }, as: :json, headers: auth_headers_for(user)
 
@@ -99,7 +99,7 @@ RSpec.describe "Push subscriptions", type: :request do
     end
 
     it "cannot remove another person's browser" do
-      stranger = create(:user, organization: org)
+      stranger = create(:user, :admin, organization: org)
       subscribe(as: stranger)
 
       delete "/api/v1/push_subscriptions", params: { endpoint: browser.endpoint }, headers: auth_headers_for(user)

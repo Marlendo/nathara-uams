@@ -19,7 +19,7 @@ class FixflowConfigCheck
   # What .env.example and the docs put in a setting as a stand-in for a real value.
   PLACEHOLDER = /change[_-]?me|\Ayour[_-]|\Apassword\z|\Asecret\z|\Aexample/i
   SECRET_KEY_BASE_MIN = 64
-  JWT_SECRET_MIN = 32
+  APP_SECRET_MIN = 32
 
   def initialize(env = ENV)
     @env = env
@@ -28,8 +28,8 @@ class FixflowConfigCheck
   def problems
     @problems ||= [
       secret("SECRET_KEY_BASE", SECRET_KEY_BASE_MIN, "bin/rails secret"),
-      secret("DEVISE_JWT_SECRET_KEY", JWT_SECRET_MIN, "openssl rand -base64 64"),
-      database_url, redis_url, app_url, allowed_origins, smtp_settings, minio_settings, mqtt_settings, feature_settings,
+      secret("UAMS_APP_SECRET", APP_SECRET_MIN, "openssl rand -hex 48"),
+      sso_contract, database_url, redis_url, app_url, allowed_origins, smtp_settings, minio_settings, r2_settings, mqtt_settings, feature_settings,
       https_settings
     ].flatten.compact
   end
@@ -65,6 +65,34 @@ class FixflowConfigCheck
     return if text.length >= minimum
 
     problem(:error, name, "is too short (#{text.length} characters; at least #{minimum} are needed). Make one with `#{how}`.")
+  end
+
+  # Kontrak JWT SSO pusat (SSOT PM Production, env-driven). Kosong = fail-closed:
+  # adapter menolak start/request dengan 503 jujur. DILARANG mengarang di kode.
+  def sso_contract
+    missing = %w[SUPABASE_JWKS_URL SUPABASE_JWT_ISS SUPABASE_JWT_AUD].select { |k| !present?(k) }
+    return if missing.empty?
+
+    problem(:error, missing.join(","),
+            "SSO contract is missing (#{missing.join(', ')}). Login via SSO pusat belum bisa; isi dari PM Production sebelum start.")
+  end
+
+  def minio_settings
+    return unless present?("MINIO_ENDPOINT") || present?("MINIO_ACCESS_KEY") || present?("MINIO_SECRET_KEY")
+    return unless self.class.placeholder?(value("MINIO_SECRET_KEY")) && present?("MINIO_SECRET_KEY")
+
+    problem(:warning, "MINIO_SECRET_KEY", "is the example value; object storage will not work.")
+  end
+
+  # Object storage WAJIB Cloudflare R2 PROD (bucket nathara-uams). Tanpa endpoint
+  # + keys = upload/attachment gagal fail-closed di ActiveStorage, bukan diam.
+  def r2_settings
+    return unless ENV["ACTIVE_STORAGE_SERVICE"] == "r2" || present?("R2_ENDPOINT")
+    missing = %w[R2_ENDPOINT R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY].select { |k| !present?(k) }
+    return if missing.empty?
+
+    problem(:error, missing.join(","),
+            "R2 is selected but #{missing.join(', ')} missing. Wiring file-to-file dari APPS_R2_* sentral (tanpa nilai di log).")
   end
 
   def uri_for(name, schemes)
@@ -171,15 +199,14 @@ class FixflowConfigCheck
   def feature_settings
     found = []
     if value("SEED_DB") == "true"
-      found << problem(:warning, "SEED_DB", "is true: demo accounts with a well-known password are loaded. " \
-                                            "Use it only to try FixFlow out.")
+      found << problem(:error, "SEED_DB", "is true: demo accounts with a well-known password are loaded. " \
+                                          "SEED_DB=false WAJIB di semua env (UAMS).")
     end
     if present?("IOT_RETENTION_DAYS") && !value("IOT_RETENTION_DAYS").match?(/\A\d+\z/)
       found << problem(:error, "IOT_RETENTION_DAYS", "must be a whole number of days.")
     end
-    if present?("FIXFLOW_UPDATE_CHECK") && %w[true false].exclude?(value("FIXFLOW_UPDATE_CHECK").downcase)
-      found << problem(:warning, "FIXFLOW_UPDATE_CHECK", "is \"#{value('FIXFLOW_UPDATE_CHECK')}\": only `false` turns the " \
-                                                         "update check off, anything else leaves it on.")
+    if value("FIXFLOW_UPDATE_CHECK") != "false"
+      found << problem(:error, "FIXFLOW_UPDATE_CHECK", "must be `false` (phone-home ke GitHub DILARANG).")
     end
     key = value("ANTHROPIC_API_KEY")
     if value("AI_ENABLED") == "true" && (key.empty? || self.class.placeholder?(key))

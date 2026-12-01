@@ -20,7 +20,7 @@ beforeEach(() => {
 
 describe('LocaleApplier', () => {
   it("hands the company's settings to the formatting code once signed in", async () => {
-    useAuthStore.setState({ user: { id: 1, role: 'technician' } as never, token: 't', isAuthenticated: true })
+    useAuthStore.setState({ user: { id: 1, role: 'technician' } as never, isAuthenticated: true })
     server.use(http.get('/api/v1/localization_settings', () => HttpResponse.json({ localization: { ...DEFAULT_LOCALE, currency: 'EUR', number_format: '1.234,56' } })))
     mount()
 
@@ -28,7 +28,7 @@ describe('LocaleApplier', () => {
   })
 
   it('does not ask for them before anyone is signed in', async () => {
-    useAuthStore.setState({ user: null, token: null, isAuthenticated: false })
+    useAuthStore.setState({ user: null, isAuthenticated: false })
     const asked = vi.fn()
     server.use(http.get('/api/v1/localization_settings', () => { asked(); return HttpResponse.json({ localization: DEFAULT_LOCALE }) }))
     mount()
@@ -38,7 +38,7 @@ describe('LocaleApplier', () => {
   })
 
   it('keeps what it knew if the settings cannot be loaded', async () => {
-    useAuthStore.setState({ user: { id: 1, role: 'technician' } as never, token: 't', isAuthenticated: true })
+    useAuthStore.setState({ user: { id: 1, role: 'technician' } as never, isAuthenticated: true })
     useLocaleStore.getState().setLocale({ currency: 'GBP' })
     server.use(http.get('/api/v1/localization_settings', () => HttpResponse.json({}, { status: 500 })))
     mount()

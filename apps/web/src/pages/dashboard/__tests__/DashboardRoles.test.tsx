@@ -13,7 +13,7 @@ import type { Role } from '@/types'
 // server's answer differs by role, and a page that reads the manager's shape crashes for everyone else.
 
 function renderAs(role: Role, answer: unknown) {
-  useAuthStore.setState({ user: { id: 1, email: 'a@b.c', full_name: 'Ada Lovelace', role, organization_id: 1 } as never, token: 't', isAuthenticated: true })
+  useAuthStore.setState({ user: { id: 1, email: 'a@b.c', full_name: 'Ada Lovelace', role, organization_id: 1 } as never, isAuthenticated: true })
   server.use(
     http.get('/api/v1/dashboard', () => HttpResponse.json(answer as Record<string, unknown>)),
     http.get('/api/v1/getting_started', () => HttpResponse.json({ steps: [], dismissed: true })),

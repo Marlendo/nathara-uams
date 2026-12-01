@@ -15,7 +15,7 @@ function wrapper({ children }: { children: React.ReactNode }) {
 
 describe('PMCreatePage', () => {
   beforeEach(() => {
-    useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Admin', role: 'admin', organization_id: 1 }, token: 'tok', isAuthenticated: true })
+    useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Admin', role: 'admin', organization_id: 1 }, isAuthenticated: true })
     server.use(
       http.get('/api/v1/assets', () => HttpResponse.json({ assets: [], meta: { request_id: 'test', timestamp: '' } })),
       http.get('/api/v1/locations', () => HttpResponse.json({ locations: [], meta: { request_id: 'test', timestamp: '' } })),

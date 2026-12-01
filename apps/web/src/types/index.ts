@@ -57,14 +57,7 @@ export interface User {
   active?: boolean
   invitation_pending?: boolean
   invitation_accepted_at?: string | null
-  /** "oidc" or "ldap" for a person who signs in through the company directory: the directory keeps their password and, when the company says so, their role. */
-  identity_provider?: 'oidc' | 'ldap' | null
-  /** Signs in with an authenticator app as well as the password. */
-  two_factor_enabled?: boolean
-  /** Too many wrong passwords: locked for 30 minutes, or until an administrator unlocks it. */
-  locked?: boolean
-  /** The company requires two-factor sign-in and this person has not set it up yet. */
-  two_factor_setup_required?: boolean
+  /** Guard SSO: hanya role 'admin' + scope 'UAMS' yang lolos (exact-match, default-deny -> 403). */
 }
 
 export interface InvitePayload {
@@ -90,22 +83,13 @@ export interface InvitationDetails {
   organization_name: string
 }
 
-export interface AuthTokens {
-  token: string
-}
-
-export interface LoginPayload {
+/** Login = redirect murni ke SSO pusat; tidak ada payload kredensial di FE. */
+export interface SsoSession {
+  id: number
   email: string
-  password: string
-}
-
-export interface RegisterPayload {
-  email: string
-  password: string
-  password_confirmation: string
-  first_name: string
-  last_name: string
-  organization_name: string
+  role: Role
+  linked: boolean
+  created: boolean
 }
 
 // ── Organization ──────────────────────────────────────────────────────────────

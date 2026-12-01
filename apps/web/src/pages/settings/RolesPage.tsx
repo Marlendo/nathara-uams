@@ -144,7 +144,7 @@ export function RolesPage() {
     <div className="space-y-6 max-w-4xl">
       <PageHeader
         title="Roles & Permissions"
-        description="FixFlow uses 4 built-in roles with predefined permission levels"
+        description="Nathara UAMS uses 4 built-in roles with predefined permission levels"
       />
 
       {/* Role cards */}

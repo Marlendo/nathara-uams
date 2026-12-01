@@ -4,7 +4,7 @@ require "fixflow_release"
 module Api
   module V1
     class HealthController < Api::V1::BaseController
-      skip_before_action :authenticate_user!
+      skip_before_action :authenticate_sso!
       skip_before_action :set_current_context
 
       BOOT_TIME = Time.current

@@ -1,6 +1,6 @@
 module Api
   module V1
-    # The company's webhooks: where FixFlow sends messages when things happen. Administrators only. A webhook's secret is
+    # The company's webhooks: where Nathara UAMS sends messages when things happen. Administrators only. A webhook's secret is
     # sent once, when it is made or renewed, and never again.
     class WebhooksController < Api::V1::BaseController
       before_action :require_admin!

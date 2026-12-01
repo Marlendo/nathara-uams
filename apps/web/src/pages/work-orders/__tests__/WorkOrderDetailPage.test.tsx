@@ -80,7 +80,6 @@ describe('WorkOrderDetailPage', () => {
   beforeEach(() => {
     useAuthStore.setState({
       user: { id: 1, email: '', full_name: 'Admin', role: 'admin', organization_id: 1 },
-      token: 'token',
       isAuthenticated: true,
     })
   })
@@ -118,7 +117,6 @@ describe('WorkOrderDetailPage', () => {
     setupHandlers({ ...mockWO, status: 'assigned', assignee_id: 3 })
     useAuthStore.setState({
       user: { id: 3, email: '', full_name: 'Carlos Tech', role: 'technician', organization_id: 1 },
-      token: 'token',
       isAuthenticated: true,
     })
     server.use(
@@ -147,7 +145,7 @@ describe('WorkOrderDetailPage', () => {
 
   it('shows the server\'s reason, not a vague one, when Start is refused for want of approval', async () => {
     setupHandlers({ ...mockWO, status: 'assigned', assignee_id: 3 })
-    useAuthStore.setState({ user: { id: 3, email: '', full_name: 'Carlos Tech', role: 'technician', organization_id: 1 }, token: 'token', isAuthenticated: true })
+    useAuthStore.setState({ user: { id: 3, email: '', full_name: 'Carlos Tech', role: 'technician', organization_id: 1 }, isAuthenticated: true })
     server.use(http.patch('/api/v1/work_orders/1/transition', () =>
       HttpResponse.json({ error: { code: 'APPROVAL_REQUIRED', message: 'A manager has to approve this work order before it is started.' } }, { status: 422 })))
     render(<WorkOrderDetailPage />, { wrapper })
@@ -180,7 +178,6 @@ describe('WorkOrderDetailPage', () => {
     setupHandlers(completedWO)
     useAuthStore.setState({
       user: { id: 3, email: '', full_name: 'Tech', role: 'technician', organization_id: 1 },
-      token: 'token',
       isAuthenticated: true,
     })
     server.use(

@@ -1,4 +1,4 @@
-// Custom Recharts tooltip matching FixFlow design
+// Custom Recharts tooltip matching Nathara UAMS design
 
 interface ChartTooltipProps {
   active?: boolean

@@ -32,26 +32,9 @@ class Rack::Attack
     req.ip if Rack::Attack.route_path(req).start_with?("/api/v1/open/")
   end
 
-  # Sign-in: 10 attempts / 1 min per IP
-  throttle("api/auth/sign_in", limit: 10, period: 1.minute) do |req|
-    req.ip if Rack::Attack.route_path(req) == "/api/v1/auth/sign_in" && req.post?
-  end
-
-  # The second step of signing in: 10 tries / 1 min per IP (each person's wrong codes are also counted, and locked,
-  # in the database: see TwoFactorAuth).
-  throttle("api/auth/two_factor", limit: 10, period: 1.minute) do |req|
-    req.ip if Rack::Attack.route_path(req) == "/api/v1/auth/two_factor" && req.post?
-  end
-
-  # Signing in through the company's identity provider: 60 starts or returns / 1 min per IP (a shift starting behind one
-  # office address signs in together), and the last step 30 / min. Each is a sign-in the identity provider has already
-  # asked for a password and its own checks for.
-  throttle("api/auth/oidc", limit: 60, period: 1.minute) do |req|
-    req.ip if Rack::Attack.route_path(req).start_with?("/api/v1/auth/oidc/") && req.get?
-  end
-
-  throttle("api/auth/directory", limit: 30, period: 1.minute) do |req|
-    req.ip if Rack::Attack.route_path(req) == "/api/v1/auth/directory" && req.post?
+  # SSO handoff validation: 20 attempts / 1 min per IP (JWT handoff dari SSO pusat).
+  throttle("api/sso/session", limit: 20, period: 1.minute) do |req|
+    req.ip if Rack::Attack.route_path(req) == "/api/v1/sso/session" && req.post?
   end
 
   # IoT ingestion: 1000 req / min per API key
@@ -74,20 +57,7 @@ class Rack::Attack
     Rack::Attack.caller_key(req)
   end
 
-  # Forgot password: 5 requests / min per IP, and 10 attempts / min to use a reset link.
-  throttle("api/auth/password/request", limit: 5, period: 1.minute) do |req|
-    req.ip if Rack::Attack.route_path(req) == "/api/v1/auth/password" && req.post?
-  end
-  throttle("api/auth/password/use", limit: 10, period: 1.minute) do |req|
-    req.ip if Rack::Attack.route_path(req) == "/api/v1/auth/password" && (req.put? || req.patch?)
-  end
-
-  # Password changes: 5 attempts / min per signed-in caller (the current password is checked each time).
-  throttle("api/profile/password", limit: 5, period: 1.minute) do |req|
-    next unless Rack::Attack.route_path(req) == "/api/v1/profile/password" && req.patch?
-
-    Rack::Attack.caller_key(req)
-  end
+  # (password/2FA lokal DIMATIKAN total: throttle password/2FA/direktori dihapus)
 
   # Public work requests (no account, so the address is all there is to go on). A few reports an hour is
   # normal; the overall cap keeps a spread-out flood from filling the managers' inboxes, at the price that

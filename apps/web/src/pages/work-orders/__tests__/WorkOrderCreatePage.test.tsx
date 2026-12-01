@@ -35,7 +35,6 @@ describe('WorkOrderCreatePage', () => {
   beforeEach(() => {
     useAuthStore.setState({
       user: { id: 1, email: '', full_name: 'Admin', role: 'admin', organization_id: 1 },
-      token: 'token',
       isAuthenticated: true,
     })
     server.use(

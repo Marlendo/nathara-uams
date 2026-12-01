@@ -91,7 +91,8 @@
       "title": "Seguridad",
       "description": "Cómo inicias sesión en tu cuenta",
       "sessions_help": "Los navegadores y teléfonos con sesión iniciada en tu cuenta, con la fecha de su último uso y una forma de cerrar cualquiera de ellos. Allí también se cambia la contraseña.",
-      "open_profile": "Abrir Mi perfil →"
+      "open_profile": "Abrir Mi perfil →",
+      "sso_managed": "Las cuentas se gestionan con SSO Nathara. La contraseña y el segundo factor local están desactivados."
     },
     "localization": {
       "title": "Idioma y región",

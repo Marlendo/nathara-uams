@@ -3,7 +3,7 @@ module Api
     class IotController < Api::V1::BaseController
       # ── Authentication ─────────────────────────────────────────────────────
       # ingest uses API-key auth; all other actions use JWT (base default)
-      skip_before_action :authenticate_user!,   only: :ingest
+      skip_before_action :authenticate_sso!,   only: :ingest
       skip_before_action :set_current_context,  only: :ingest
       before_action :authenticate_api_key!,     only: :ingest
       before_action :require_technician_or_above!, only: %i[readings latest]

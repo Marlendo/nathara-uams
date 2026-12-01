@@ -3,9 +3,8 @@ module Api
     class UsersController < Api::V1::BaseController
       before_action :require_manager!, only: %i[index update]
       before_action :require_admin!,   only: %i[invite resend_invitation destroy deactivate reactivate role
-                                                bulk_role bulk_deactivate reset_password reset_two_factor unlock]
-      before_action :set_user, only: %i[show update destroy resend_invitation deactivate reactivate role reset_password
-                                        reset_two_factor unlock]
+                                                bulk_role bulk_deactivate]
+      before_action :set_user, only: %i[show update destroy resend_invitation deactivate reactivate role]
 
       rescue_from UserAdministration::Refused do |error|
         render_error(error.message, :unprocessable_entity, code: "USER_ACTION_REFUSED")
@@ -54,29 +53,6 @@ module Api
         render json: { user: UserBlueprint.render_as_hash(@user) }
       end
 
-      # POST /api/v1/users/:id/unlock
-      def unlock
-        UserAdministration.unlock!(@user, by: current_user)
-        render json: { user: UserBlueprint.render_as_hash(@user.reload) }
-      end
-
-      # POST /api/v1/users/:id/reset_two_factor
-      def reset_two_factor
-        UserAdministration.reset_two_factor!(@user, by: current_user)
-        render json: { user: UserBlueprint.render_as_hash(@user.reload) }
-      end
-
-      # POST /api/v1/users/:id/reset_password
-      # Gives the admin a link to hand over, and emails it when email is set up. The person's
-      # current password keeps working until the link is used.
-      def reset_password
-        ensure_can_reset!(@user)
-        url = @user.reset_password_url
-        email_sent = EmailSetup.configured?
-        PasswordMailer.reset(@user, url).deliver_later if email_sent
-        render json: { reset_url: url, email_sent: email_sent }
-      end
-
       # PATCH /api/v1/users/:id/role
       def role
         UserAdministration.change_role!(@user, params[:role], by: current_user)
@@ -100,14 +76,13 @@ module Api
       # POST /api/v1/users/invite
       # Always returns the invitation link, so an admin can send it by hand when
       # email is not set up. The email is only attempted when it is.
+      # ADAPT SSO: undangan TANPA password — penerima login via SSO pusat
+      # (linking otomatis via email di Sso::Provisioner).
       def invite
         user = nil
         raw_token = nil
         ActiveRecord::Base.transaction do
-          password = SecureRandom.hex(32) # unusable until the invitee sets their own
-          user = current_organization.users.create!(
-            invite_params.merge(password: password, password_confirmation: password, skip_password_policy: true)
-          )
+          user = current_organization.users.create!(invite_params)
           raw_token = user.invite!(invited_by: current_user)
         end
 
@@ -131,16 +106,6 @@ module Api
       end
 
       private
-
-      def ensure_can_reset!(user)
-        refusal =
-          if user.id == current_user.id then "You can change your own password in My Profile."
-          elsif user.invitation_pending? then "#{user.full_name} has not accepted their invitation yet. Send a new invitation instead."
-          elsif !user.active? then "#{user.full_name} is deactivated."
-          elsif user.directory_managed? then "#{user.full_name} signs in through the company directory, which keeps their password."
-          end
-        raise UserAdministration::Refused, refusal if refusal
-      end
 
       def set_user
         @user = current_organization.users.find(params[:id])

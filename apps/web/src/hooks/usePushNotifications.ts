@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { pushApi } from '@/api/push'
 
 export type PushSupport =
-  /** This browser has no push at all (an iPhone browser tab: add FixFlow to the Home Screen first). */
+  /** This browser has no push at all (an iPhone browser tab: add Nathara UAMS to the Home Screen first). */
   | 'unsupported'
   /** Push works only on an https:// address (or localhost). */
   | 'insecure'

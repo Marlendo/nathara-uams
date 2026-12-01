@@ -2,8 +2,8 @@
   "directory": {
     "page": {
       "title": "Acceso con la cuenta de la empresa",
-      "description": "Deje que las personas entren con su cuenta de trabajo en lugar de una contraseña de FixFlow.",
-      "note": "Las cuentas creadas en FixFlow conservan su contraseña, así que la cuenta de administrador que creó aquí es su vía de regreso si el directorio deja de funcionar. Quienes entran por el directorio reciben una cuenta en su primer acceso, y el directorio guarda su contraseña.",
+      "description": "Deje que las personas entren con su cuenta de trabajo en lugar de una contraseña de Nathara UAMS.",
+      "note": "Las cuentas creadas en Nathara UAMS conservan su contraseña, así que la cuenta de administrador que creó aquí es su vía de regreso si el directorio deja de funcionar. Quienes entran por el directorio reciben una cuenta en su primer acceso, y el directorio guarda su contraseña.",
       "load_failed": "No se pudo cargar la configuración del acceso con la cuenta de la empresa.",
       "try_again": "Intentar de nuevo"
     },
@@ -23,7 +23,7 @@
       "groups_claim": "Nombre de los grupos en el acceso",
       "groups_claim_help": "Normalmente groups. Para los roles de aplicación de Microsoft Entra, use roles.",
       "trust_email": "Confiar en direcciones de correo que el proveedor no ha verificado",
-      "trust_email_help": "Cuidado: si lo activa, quien pueda poner cualquier correo en el proveedor podría entrar como una persona que ya existe en FixFlow. Déjelo desactivado salvo que solo puedan entrar allí las personas de su empresa (un único inquilino de Microsoft Entra, por ejemplo).",
+      "trust_email_help": "Cuidado: si lo activa, quien pueda poner cualquier correo en el proveedor podría entrar como una persona que ya existe en Nathara UAMS. Déjelo desactivado salvo que solo puedan entrar allí las personas de su empresa (un único inquilino de Microsoft Entra, por ejemplo).",
       "redirect": "Dirección de redirección que debe registrar en el proveedor",
       "redirect_help": "Añada esta dirección exacta como dirección de redirección (callback) permitida en los ajustes de la aplicación del proveedor.",
       "copy": "Copiar",
@@ -35,7 +35,7 @@
     },
     "ldap": {
       "title": "LDAP y Active Directory",
-      "help": "Las personas escriben su usuario o correo del directorio y su contraseña en la pantalla de acceso de FixFlow, y FixFlow los comprueba con el servidor de su directorio. Para Active Directory, use sAMAccountName como atributo de acceso, objectGUID como atributo de ID y memberOf para los grupos.",
+      "help": "Las personas escriben su usuario o correo del directorio y su contraseña en la pantalla de acceso de Nathara UAMS, y Nathara UAMS los comprueba con el servidor de su directorio. Para Active Directory, use sAMAccountName como atributo de acceso, objectGUID como atributo de ID y memberOf para los grupos.",
       "enabled": "Dejar entrar a las personas a través del servidor del directorio",
       "host": "Servidor",
       "port": "Puerto",
@@ -49,7 +49,7 @@
       "ca": "Autoridad de certificación (opcional)",
       "ca_help": "Pegue la autoridad de certificación de su empresa (texto PEM) si el servidor usa un certificado emitido por ella.",
       "bind_dn": "Cuenta de servicio",
-      "bind_dn_help": "El nombre distinguido de una cuenta de solo lectura que FixFlow usa para buscar personas. Déjelo en blanco si el directorio permite búsquedas anónimas.",
+      "bind_dn_help": "El nombre distinguido de una cuenta de solo lectura que Nathara UAMS usa para buscar personas. Déjelo en blanco si el directorio permite búsquedas anónimas.",
       "bind_password": "Contraseña de la cuenta de servicio",
       "user_base": "Dónde buscar personas",
       "user_base_help": "Por ejemplo ou=people,dc=acme,dc=com.",
@@ -105,7 +105,7 @@
       "saving": "Guardando…",
       "remove": "Quitar el acceso con la cuenta de la empresa",
       "removing": "Quitando…",
-      "remove_confirm": "¿Quitar la configuración del acceso con la cuenta de la empresa? Las personas entrarán solo con contraseñas de FixFlow y se olvidarán los secretos del directorio. Quienes entraron por el directorio conservan su cuenta, y un administrador puede darles una contraseña."
+      "remove_confirm": "¿Quitar la configuración del acceso con la cuenta de la empresa? Las personas entrarán solo con contraseñas de Nathara UAMS y se olvidarán los secretos del directorio. Quienes entraron por el directorio conservan su cuenta, y un administrador puede darles una contraseña."
     },
     "toast": {
       "saved": "Configuración del acceso con la cuenta de la empresa guardada.",

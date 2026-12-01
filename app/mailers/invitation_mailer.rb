@@ -1,5 +1,5 @@
 class InvitationMailer < ApplicationMailer
-  default from: ENV.fetch("MAILER_FROM", "noreply@fixflow.dev")
+  default from: ENV.fetch("MAILER_FROM", "noreply@uams.nathara.ac.id")
 
   def invite(user, invitation_url, personal_message = nil)
     @user            = user

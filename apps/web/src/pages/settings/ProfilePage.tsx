@@ -1,20 +1,16 @@
-import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Eye, EyeOff, ChevronDown, ChevronUp, Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Card, CardContent } from '@/components/ui/Card'
 import { Skeleton } from '@/components/ui/Skeleton'
-import { SessionsCard } from '@/components/settings/SessionsCard'
 import { useAuthStore } from '@/stores/authStore'
 import {
   useProfile,
   useUpdateProfile,
-  useChangePassword,
   useLocalization,
 } from '@/hooks/useSettings'
 import { LANGUAGES, currentLanguage, label } from '@/i18n'
@@ -27,15 +23,11 @@ function nameToColor(name: string): string {
   return colors[Math.abs(hash) % colors.length]
 }
 
-function passwordStrength(pw: string): { score: number; labelKey: string; color: string } {
-  let score = 0
-  if (pw.length >= 8) score++
-  if (/[A-Z]/.test(pw)) score++
-  if (/[0-9]/.test(pw)) score++
-  if (/[^A-Za-z0-9]/.test(pw)) score++
-  const labelKeys = ['', 'weak', 'fair', 'good', 'strong']
-  const colors = ['', 'bg-red-500', 'bg-amber-500', 'bg-yellow-400', 'bg-green-500']
-  return { score, labelKey: labelKeys[score], color: colors[score] || '' }
+const ROLE_COLORS: Record<string, string> = {
+  admin: 'bg-purple-100 text-purple-800',
+  manager: 'bg-blue-100 text-blue-800',
+  technician: 'bg-green-100 text-green-800',
+  requester: 'bg-gray-100 text-gray-700',
 }
 
 const profileSchema = z.object({
@@ -47,26 +39,7 @@ const profileSchema = z.object({
   locale: z.string().optional(),
 })
 
-const passwordSchema = z
-  .object({
-    current_password: z.string().min(1, 'common.state.required'),
-    password: z.string().min(10, 'settings.profile.errors.password_min'),
-    password_confirmation: z.string(),
-  })
-  .refine((d) => d.password === d.password_confirmation, {
-    message: 'auth.errors.passwords_match',
-    path: ['password_confirmation'],
-  })
-
 type ProfileFormData = z.infer<typeof profileSchema>
-type PasswordFormData = z.infer<typeof passwordSchema>
-
-const ROLE_COLORS: Record<string, string> = {
-  admin: 'bg-purple-100 text-purple-800',
-  manager: 'bg-blue-100 text-blue-800',
-  technician: 'bg-green-100 text-green-800',
-  requester: 'bg-gray-100 text-gray-700',
-}
 
 export function ProfilePage() {
   const { t } = useTranslation()
@@ -74,10 +47,6 @@ export function ProfilePage() {
   const { data: profile, isLoading } = useProfile()
   const updateProfile = useUpdateProfile()
   const { data: company } = useLocalization()
-  const changePassword = useChangePassword()
-
-  const [pwVisible, setPwVisible] = useState<Record<string, boolean>>({})
-  const [pwOpen, setPwOpen] = useState(false)
 
   const form = useForm<ProfileFormData>({
     resolver: zodResolver(profileSchema),
@@ -101,28 +70,8 @@ export function ProfilePage() {
       : undefined,
   })
 
-  const pwForm = useForm<PasswordFormData>({ resolver: zodResolver(passwordSchema) })
-  const newPw = pwForm.watch('password', '')
-  const { score: pwScore, labelKey: pwLabelKey, color: pwColor } = passwordStrength(newPw)
-
-  const pwReqs = [
-    { label: t('settings.profile.req_length'), met: newPw.length >= 10 },
-    { label: t('settings.profile.req_upper'), met: /[A-Z]/.test(newPw) },
-    { label: t('settings.profile.req_number'), met: /[0-9]/.test(newPw) },
-    { label: t('settings.profile.req_symbol'), met: /[^A-Za-z0-9]/.test(newPw) },
-  ]
-
   const onSaveProfile = form.handleSubmit((data) => {
     updateProfile.mutate({ full_name: data.full_name, phone: data.phone, job_title: data.job_title, department: data.department, locale: data.locale ?? '' })
-  })
-
-  const onChangePassword = pwForm.handleSubmit((data) => {
-    changePassword.mutate(data, {
-      onSuccess: () => {
-        pwForm.reset()
-        setPwOpen(false)
-      },
-    })
   })
 
   const initials = (user?.full_name ?? 'U')
@@ -241,97 +190,6 @@ export function ProfilePage() {
         </CardContent>
       </Card>
 
-      {/* Change Password: a person who signs in through the company directory has theirs kept there */}
-      {user?.identity_provider ? (
-        <Card>
-          <CardContent className="p-5">
-            <p className="text-sm text-gray-600 dark:text-gray-400">{t('settings.directory_user.password_kept')}</p>
-          </CardContent>
-        </Card>
-      ) : (
-      <Card>
-        <button
-          onClick={() => setPwOpen(!pwOpen)}
-          className="w-full flex items-center justify-between p-5 text-left"
-        >
-          <h2 className="font-semibold text-gray-900 dark:text-gray-100">{t('settings.profile.change_password')}</h2>
-          {pwOpen ? <ChevronUp className="h-5 w-5 text-gray-500 dark:text-gray-400" /> : <ChevronDown className="h-5 w-5 text-gray-500 dark:text-gray-400" />}
-        </button>
-        {pwOpen && (
-          <CardContent className="px-5 pb-5 space-y-4 border-t border-gray-100 dark:border-gray-700">
-            {(['current_password', 'password', 'password_confirmation'] as const).map((field) => {
-              const labels = {
-                current_password: t('settings.profile.current_password'),
-                password: t('settings.profile.new_password'),
-                password_confirmation: t('settings.profile.confirm_password'),
-              }
-              return (
-                <div key={field}>
-                  <label htmlFor={`profile-${field}`} className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    {labels[field]} *
-                  </label>
-                  <div className="relative">
-                    <Input
-                      id={`profile-${field}`}
-                      {...pwForm.register(field)}
-                      type={pwVisible[field] ? 'text' : 'password'}
-                      className="pr-10"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setPwVisible((v) => ({ ...v, [field]: !v[field] }))}
-                      aria-label={pwVisible[field] ? t('settings.profile.hide_password') : t('settings.profile.show_password')}
-                      className="absolute right-2.5 top-2.5 text-gray-500 dark:text-gray-400"
-                    >
-                      {pwVisible[field] ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
-                  {pwForm.formState.errors[field] && (
-                    <p className="text-xs text-red-600 dark:text-red-400 mt-1">{t(pwForm.formState.errors[field]?.message ?? '')}</p>
-                  )}
-                </div>
-              )
-            })}
-
-            {newPw && (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-gray-500 dark:text-gray-400">{t('settings.profile.strength')}</span>
-                  <span className={cn(
-                    'font-medium',
-                    pwScore >= 3 ? 'text-green-700 dark:text-green-400' : pwScore >= 2 ? 'text-amber-700 dark:text-amber-400' : 'text-red-600 dark:text-red-400',
-                  )}>
-                    {pwLabelKey ? t(`settings.profile.strength_${pwLabelKey}`) : ''}
-                  </span>
-                </div>
-                <div className="flex gap-1">
-                  {[1, 2, 3, 4].map((i) => (
-                    <div key={i} className={cn('h-1.5 flex-1 rounded-full', i <= pwScore ? pwColor : 'bg-gray-200')} />
-                  ))}
-                </div>
-                <div className="space-y-1">
-                  {pwReqs.map((req) => (
-                    <div key={req.label} className={cn('flex items-center gap-1.5 text-xs', req.met ? 'text-green-700 dark:text-green-400' : 'text-gray-500 dark:text-gray-400')}>
-                      <Check className={cn('h-3 w-3', req.met ? 'opacity-100' : 'opacity-30')} />
-                      <span>{req.label}</span>
-                    </div>
-                  ))}
-                </div>
-                <p className="text-xs text-gray-500 dark:text-gray-400">
-                  {t('settings.profile.refused')}
-                </p>
-              </div>
-            )}
-
-            <Button onClick={onChangePassword} disabled={changePassword.isPending}>
-              {changePassword.isPending ? t('settings.profile.updating') : t('settings.profile.update_password')}
-            </Button>
-          </CardContent>
-        )}
-      </Card>
-      )}
-
-      <SessionsCard />
     </div>
   )
 }

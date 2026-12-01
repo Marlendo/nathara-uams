@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { formatDistanceToNow } from 'date-fns'
 import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
-import { Plus, MoreVertical, UserCheck, UserX, Pencil, Link2, KeyRound, ShieldOff, LockOpen } from 'lucide-react'
+import { Plus, MoreVertical, UserCheck, UserX, Pencil, Link2 } from 'lucide-react'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent } from '@/components/ui/Card'
@@ -10,7 +10,6 @@ import { Skeleton } from '@/components/ui/Skeleton'
 import { Badge } from '@/components/ui/Badge'
 import { InviteUserModal, copyToClipboard } from '@/components/settings/InviteUserModal'
 import { EditUserModal } from '@/components/settings/EditUserModal'
-import { ResetPasswordLinkModal } from '@/components/settings/ResetPasswordLinkModal'
 import { useAuthStore } from '@/stores/authStore'
 import {
   useUsers,
@@ -18,9 +17,6 @@ import {
   useReactivateUser,
   useBulkChangeRole,
   useBulkDeactivate,
-  useResetUserPassword,
-  useResetUserTwoFactor,
-  useUnlockUser,
   useResendInvitation,
 } from '@/hooks/useUsers'
 import type { User, Role } from '@/types'
@@ -67,10 +63,6 @@ export function UsersPage() {
   const reactivate = useReactivateUser()
   const bulkChangeRole = useBulkChangeRole()
   const bulkDeactivate = useBulkDeactivate()
-  const resetPassword = useResetUserPassword()
-  const resetTwoFactor = useResetUserTwoFactor()
-  const unlock = useUnlockUser()
-  const [resetResult, setResetResult] = useState<{ user: User; resetUrl: string; emailSent: boolean } | null>(null)
   const [bulkRole, setBulkRole] = useState<Role | ''>('')
   const resendInvitation = useResendInvitation()
 
@@ -126,16 +118,6 @@ export function UsersPage() {
     <div className="space-y-6">
       {/* Modals */}
       <InviteUserModal open={showInvite} onClose={() => setShowInvite(false)} />
-      {resetResult && (
-        <ResetPasswordLinkModal
-          open
-          onClose={() => setResetResult(null)}
-          person={resetResult.user.full_name}
-          email={resetResult.user.email}
-          resetUrl={resetResult.resetUrl}
-          emailSent={resetResult.emailSent}
-        />
-      )}
       {editUser && (
         <EditUserModal open={!!editUser} onClose={() => setEditUser(null)} user={editUser} />
       )}
@@ -264,17 +246,6 @@ export function UsersPage() {
                               <NameAvatar name={u.full_name} />
                             )}
                             <span className="font-medium text-gray-900 dark:text-gray-100">{u.full_name}</span>
-                            {u.locked && (
-                              <span title="Too many wrong passwords. It opens by itself after 30 minutes, or unlock it from the menu." className="rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-medium text-red-700">Locked</span>
-                            )}
-                            {u.identity_provider && (
-                              <span title={t('settings.directory_user.badge_title')} className="rounded bg-sky-100 px-1.5 py-0.5 text-[10px] font-medium text-sky-800 dark:bg-sky-900/30 dark:text-sky-300">
-                                {t(u.identity_provider === 'ldap' ? 'settings.directory_user.badge_ldap' : 'settings.directory_user.badge_oidc')}
-                              </span>
-                            )}
-                            {u.two_factor_enabled && (
-                              <span title="Signs in with an authenticator app" className="rounded bg-green-100 px-1.5 py-0.5 text-[10px] font-medium text-green-700">2FA</span>
-                            )}
                           </div>
                         </td>
                         <td className="px-4 py-3 text-gray-500 dark:text-gray-400">{u.email}</td>
@@ -285,9 +256,6 @@ export function UsersPage() {
                           )}>
                             {u.role}
                           </span>
-                          {u.identity_provider && (
-                            <p className="mt-1 max-w-[16rem] text-xs text-gray-500 dark:text-gray-400">{t('settings.directory_user.role_hint')}</p>
-                          )}
                         </td>
                         <td className="px-4 py-3">
                           <span className={cn(
@@ -319,7 +287,7 @@ export function UsersPage() {
                                 >
                                   <Pencil className="h-3.5 w-3.5" /> Edit User
                                 </button>
-                                {isAdmin && u.invitation_pending && !u.identity_provider && (
+                                {isAdmin && u.invitation_pending && (
                                   <button
                                     onClick={() => {
                                       resendInvitation.mutate(u.id, {
@@ -335,41 +303,6 @@ export function UsersPage() {
                                     className="flex items-center gap-2 w-full px-3 py-1.5 text-left text-sm hover:bg-gray-50 dark:hover:bg-gray-700"
                                   >
                                     <Link2 className="h-3.5 w-3.5" /> Copy invite link
-                                  </button>
-                                )}
-                                {isAdmin && u.id !== currentUser?.id && u.active !== false && !u.invitation_pending && !u.identity_provider && (
-                                  <button
-                                    onClick={() => {
-                                      resetPassword.mutate(u.id, {
-                                        onSuccess: (res) =>
-                                          setResetResult({ user: u, resetUrl: res.data.reset_url, emailSent: res.data.email_sent }),
-                                      })
-                                      setOpenMenuId(null)
-                                    }}
-                                    className="flex items-center gap-2 w-full px-3 py-1.5 text-left text-sm hover:bg-gray-50 dark:hover:bg-gray-700"
-                                  >
-                                    <KeyRound className="h-3.5 w-3.5" /> Reset Password
-                                  </button>
-                                )}
-                                {isAdmin && u.id !== currentUser?.id && u.locked && (
-                                  <button
-                                    onClick={() => { unlock.mutate(u.id); setOpenMenuId(null) }}
-                                    className="flex items-center gap-2 w-full px-3 py-1.5 text-left text-sm hover:bg-gray-50 dark:hover:bg-gray-700"
-                                  >
-                                    <LockOpen className="h-3.5 w-3.5" /> Unlock account
-                                  </button>
-                                )}
-                                {isAdmin && u.id !== currentUser?.id && u.two_factor_enabled && (
-                                  <button
-                                    onClick={() => {
-                                      setOpenMenuId(null)
-                                      if (window.confirm(`Switch off two-factor sign-in for ${u.full_name}? They are signed out everywhere, and sign in with their password alone (or set it up again if your company requires it).`)) {
-                                        resetTwoFactor.mutate(u.id)
-                                      }
-                                    }}
-                                    className="flex items-center gap-2 w-full px-3 py-1.5 text-left text-sm hover:bg-gray-50 dark:hover:bg-gray-700"
-                                  >
-                                    <ShieldOff className="h-3.5 w-3.5" /> Reset two-factor
                                   </button>
                                 )}
                                 {isAdmin && u.id !== currentUser?.id && (

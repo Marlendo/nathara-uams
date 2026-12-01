@@ -103,13 +103,12 @@ RSpec.describe "Api::V1::Users invitations", type: :request do
       expect(User.find_by(email: "newhire@acme.com")).to be_nil
     end
 
-    it "gives the invited user no usable password before they accept" do
+    it "gives the invited user no local password at all (login via SSO)" do
       post "/api/v1/users/invite", params: invite_params, as: :json, headers: auth_headers_for(admin)
 
-      reset! # drop the admin's session cookie so this really tries the invited user
-      post "/api/v1/auth/sign_in", params: { user: { email: "newhire@acme.com", password: "password123" } }, as: :json
-      expect(response).to have_http_status(:unauthorized)
-      expect(User.find_by!(email: "newhire@acme.com").valid_password?("password123")).to be false
+      user = User.find_by!(email: "newhire@acme.com")
+      expect(user).not_to respond_to(:valid_password?)
+      expect(user.encrypted_password).to eq("")
     end
   end
 
@@ -131,7 +130,7 @@ RSpec.describe "Api::V1::Users invitations", type: :request do
     end
 
     it "refuses once the invitation was accepted" do
-      invited.accept_invitation!(password: "newpassword1", password_confirmation: "newpassword1")
+      invited.accept_invitation_sso!
 
       post "/api/v1/users/#{invited.id}/resend_invitation", headers: auth_headers_for(admin), as: :json
 

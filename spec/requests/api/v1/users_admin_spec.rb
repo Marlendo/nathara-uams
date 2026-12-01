@@ -15,10 +15,9 @@ RSpec.describe "Api::V1::Users administration", type: :request do
       expect(response).to have_http_status(:ok)
       expect(json_body["user"]).to include("id" => tech.id, "active" => false)
 
-      reset!
-      post "/api/v1/auth/sign_in", params: { user: { email: tech.email, password: "password123" } }, as: :json
-      expect(response).to have_http_status(:unauthorized)
-      expect(json_body["error"]).to match(/deactivated/i)
+      get "/api/v1/users/me", headers: as(tech)
+      expect(response).to have_http_status(:forbidden)
+      expect(json_body.dig("error", "code")).to eq("SSO_ACCOUNT_INACTIVE")
     end
 
     it "signs them out everywhere: a token they already held stops working" do
@@ -60,8 +59,7 @@ RSpec.describe "Api::V1::Users administration", type: :request do
       patch "/api/v1/users/#{tech.id}/reactivate", headers: as(admin), as: :json
       expect(json_body["user"]["active"]).to be true
 
-      reset!
-      post "/api/v1/auth/sign_in", params: { user: { email: tech.email, password: "password123" } }, as: :json
+      get "/api/v1/users/me", headers: as(tech)
       expect(response).to have_http_status(:ok)
     end
   end

@@ -20,7 +20,7 @@ function Page({ title, late = false }: { title: string; late?: boolean }) {
 
 function renderApp() {
   server.use(http.get('/api/v1/localization_settings', () => HttpResponse.json({ localization: {} })), http.get('/api/v1/branding', () => HttpResponse.json({ branding: { name: 'FixFlow', primary_color: '#2563eb' } })))
-  act(() => useAuthStore.setState({ user: { id: 1, email: 'a@b.test', full_name: 'Ana Ruiz', role: 'admin', organization_id: 1 } as User, token: 't', isAuthenticated: true }))
+  act(() => useAuthStore.setState({ user: { id: 1, email: 'a@b.test', full_name: 'Ana Ruiz', role: 'admin', organization_id: 1 } as User, isAuthenticated: true }))
   return render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <MemoryRouter initialEntries={['/a']}>

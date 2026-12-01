@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 
-const BASE_TITLE = 'FixFlow'
+const BASE_TITLE = 'Nathara UAMS'
 const heading = (root: HTMLElement) => {
   const shown = Array.from(root.querySelectorAll('h1')).find((h1) => getComputedStyle(h1).display !== 'none') // not the one only a printout has
   return shown?.textContent?.trim() || ''
 }
 
 /**
- * A page change in a single-page app is silent to a screen reader, and the browser tab would be called "FixFlow" on every
+ * A page change in a single-page app is silent to a screen reader, and the browser tab would be called "Nathara UAMS" on every
  * screen. This keeps the tab named after the heading of the page being shown (a page draws its heading once its data has
  * arrived, so it follows the heading rather than guessing when), and after each navigation says the page aloud (a polite
  * live region) and puts the keyboard at the top of the page, so that the next Tab starts at its content, not in the menu.

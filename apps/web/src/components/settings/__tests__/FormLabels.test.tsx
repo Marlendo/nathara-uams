@@ -15,7 +15,7 @@ const client = () => new QueryClient({ defaultOptions: { mutations: { retry: fal
 
 describe('EditUserModal: what a screen reader announces for each control', () => {
   it('names every field, the read-only email included, and the close button', () => {
-    useAuthStore.setState({ user: { id: 1, email: 'a@b.c', full_name: 'Ada', role: 'admin', organization_id: 1 } as never, token: 't', isAuthenticated: true })
+    useAuthStore.setState({ user: { id: 1, email: 'a@b.c', full_name: 'Ada', role: 'admin', organization_id: 1 } as never, isAuthenticated: true })
     render(<QueryClientProvider client={client()}><EditUserModal open onClose={() => undefined} user={target} /></QueryClientProvider>)
 
     expect(screen.getByLabelText('Full Name *')).toHaveValue('Tom Tech')

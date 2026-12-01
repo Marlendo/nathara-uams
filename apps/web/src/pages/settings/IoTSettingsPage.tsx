@@ -306,7 +306,7 @@ function MqttTab() {
             </div>
           </div>
           <div className="text-xs text-gray-500 dark:text-gray-400 space-y-1">
-            <p>Replace <code className="bg-gray-100 dark:bg-gray-700 px-1 rounded">{'{asset_id}'}</code> with your asset's numeric ID from FixFlow.</p>
+            <p>Replace <code className="bg-gray-100 dark:bg-gray-700 px-1 rounded">{'{asset_id}'}</code> with your asset's numeric ID from Nathara UAMS.</p>
             <p>Payload format: <code className="bg-gray-100 dark:bg-gray-700 px-1 rounded">{'{"metric":"temperature","value":72.5,"unit":"F"}'}</code></p>
           </div>
         </CardContent>

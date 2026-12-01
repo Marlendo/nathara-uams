@@ -8,7 +8,7 @@ import { useAuthStore } from '@/stores/authStore'
 
 describe('the help link in the header menu', () => {
   beforeEach(() => {
-    useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Tech Nician', role: 'technician', organization_id: 1, created_at: '' }, token: 't', isAuthenticated: true })
+    useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Tech Nician', role: 'technician', organization_id: 1, created_at: '' }, isAuthenticated: true })
   })
 
   it('opens the guides in a new tab, for any role', async () => {
@@ -41,7 +41,7 @@ describe('the help link in the header menu', () => {
     expect(screen.getByTestId('where')).toHaveTextContent('/assets/scan')
     unmount()
 
-    useAuthStore.setState({ user: { id: 2, email: '', full_name: 'Re Quester', role: 'requester', organization_id: 1, created_at: '' }, token: 't', isAuthenticated: true })
+    useAuthStore.setState({ user: { id: 2, email: '', full_name: 'Re Quester', role: 'requester', organization_id: 1, created_at: '' }, isAuthenticated: true })
     renderIt()
     expect(screen.queryByRole('button', { name: 'Scan QR code' })).toBeNull()
   })

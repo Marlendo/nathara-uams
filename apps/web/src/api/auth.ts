@@ -1,47 +1,34 @@
 import { apiClient } from './client'
-import type { InvitationDetails, LoginPayload, RegisterPayload, User } from '@/types'
+import type { InvitationDetails, User } from '@/types'
 
-export type SignInResult =
-  | { twoFactor: true; challenge: string }
-  | { twoFactor: false; user: User; token: string }
-
-const bearer = (header: unknown) => String(header ?? '').replace(/^Bearer /, '')
+/**
+ * SSO pusat Nathara (Model B final). Tidak ada lagi password/token Bearer di
+ * JS: sesi = cookie httpOnly "uams-sso" (SameSite=Lax), dikirim otomatis
+ * browser karena API base relatif satu domain.
+ */
+function loginUrl(next?: string): string {
+  const safe = next && next.startsWith('/app') && !next.includes('://') && !next.includes('\\') ? next : undefined
+  return safe ? `/api/v1/sso/login?next=${encodeURIComponent(safe)}` : '/api/v1/sso/login'
+}
 
 export const authApi = {
-  /** The password step. A person with two-factor sign-in on gets a challenge to send with the code, not a token. */
-  login: (payload: LoginPayload): Promise<SignInResult> =>
-    apiClient
-      .post<{ message: string; user?: User; two_factor_required?: boolean; challenge?: string }>('/auth/sign_in', { user: payload })
-      .then((response) =>
-        response.data.two_factor_required && response.data.challenge
-          ? { twoFactor: true as const, challenge: response.data.challenge }
-          : { twoFactor: false as const, user: response.data.user as User, token: bearer(response.headers['authorization']) },
-      ),
+  /** URL redirect murni ke SSO pusat (dipakai halaman /login). */
+  loginUrl,
 
-  /** The second step: the challenge from the password step, and a code from the app (or a recovery code). */
-  verifyTwoFactor: (challenge: string, code: string): Promise<Extract<SignInResult, { twoFactor: false }>> =>
-    apiClient
-      .post<{ message: string; user: User }>('/auth/two_factor', { challenge, code })
-      .then((response) => ({ twoFactor: false as const, user: response.data.user, token: bearer(response.headers['authorization']) })),
-
-  setupStatus: () => apiClient.get<{ setup_required: boolean; email_configured?: boolean }>('/setup/status').then((r) => r.data),
-
-  register: (payload: RegisterPayload) =>
-    apiClient.post<{ message: string; user: User }>('/auth/sign_up', { user: payload }),
+  /** Validasi JWT handoff -> provision -> cookie sesi app. Dipakai setelah kembali dari SSO pusat. */
+  createSession: (token: string) =>
+    apiClient.post<{ success: boolean; data: { id: number; email: string; role: string; linked: boolean; created: boolean } }>(
+      '/sso/session', { token },
+    ).then((r) => r.data.data),
 
   invitation: (token: string) =>
     apiClient.get<InvitationDetails>(`/invitations/${encodeURIComponent(token)}`).then((r) => r.data),
 
-  acceptInvitation: (token: string, payload: { password: string; password_confirmation: string }) =>
-    apiClient.post(`/invitations/${encodeURIComponent(token)}/accept`, { user: payload }),
+  /** Terima undangan TANPA password; akses diberikan saat login via SSO pusat. */
+  acceptInvitation: (token: string) =>
+    apiClient.post<{ message: string }>(`/invitations/${encodeURIComponent(token)}/accept`).then((r) => r.data),
 
-  forgotPassword: (email: string) =>
-    apiClient.post<{ message: string }>('/auth/password', { user: { email } }).then((r) => r.data),
+  logout: () => apiClient.delete<{ success: boolean; data: { logout_url: string } }>('/sso/logout').then((r) => r.data),
 
-  resetPassword: (payload: { reset_password_token: string; password: string; password_confirmation: string }) =>
-    apiClient.put<{ message: string }>('/auth/password', { user: payload }).then((r) => r.data),
-
-  logout: () => apiClient.delete('/auth/sign_out'),
-
-  me: () => apiClient.get<User>('/auth/me'),
+  me: () => apiClient.get<User>('/sso/me').then((r) => r.data),
 }

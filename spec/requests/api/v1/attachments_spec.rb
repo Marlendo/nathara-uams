@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Api::V1::Attachments", type: :request do
   let(:org)        { create(:organization) }
-  let(:technician) { create(:user, organization: org) }
+  let(:technician) { create(:user, :admin, organization: org) }
   let(:work_order) { create(:work_order, organization: org) }
   let(:path)       { "/api/v1/work_orders/#{work_order.id}/attachments" }
 

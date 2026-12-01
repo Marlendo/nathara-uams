@@ -28,7 +28,6 @@ function prefs(overrides: Record<string, boolean> = {}, emailEnabled = true, pus
 function signInAs(role: 'admin' | 'manager' | 'technician') {
   useAuthStore.setState({
     user: { id: 1, email: 'a@test.com', full_name: 'Test', role, organization_id: 1 },
-    token: 'token',
     isAuthenticated: true,
   })
 }

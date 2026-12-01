@@ -2,7 +2,7 @@
   "security": {
     "two_factor": {
       "qr_alt": "QR code for your authenticator app",
-      "codes_file": "FixFlow recovery codes",
+      "codes_file": "Nathara UAMS recovery codes",
       "codes_region": "Recovery codes",
       "save_codes": "Save your recovery codes",
       "codes_help": "If you lose your phone, each of these signs you in once instead of a code from the app. They are shown only now. Keep them somewhere safe, apart from your phone.",
@@ -23,7 +23,7 @@
       "required": "Your company requires it for everyone, so it cannot be turned off.",
       "set_up": "Set up",
       "step_scan": "Open your authenticator app and add an account by scanning this code.",
-      "step_code": "Enter the 6-digit code the app shows for FixFlow.",
+      "step_code": "Enter the 6-digit code the app shows for Nathara UAMS.",
       "cannot_scan": "Cannot scan? Type this key into the app instead:",
       "app_code": "Code from the app",
       "turn_on": "Turn on",

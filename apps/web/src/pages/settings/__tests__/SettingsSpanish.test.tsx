@@ -25,7 +25,7 @@ const mount = (ui: React.ReactNode) => render(
 beforeEach(() => {
   localStorage.clear()
   useLocaleStore.setState({ locale: DEFAULT_LOCALE })
-  useAuthStore.setState({ user: profile as never, token: 't', isAuthenticated: true })
+  useAuthStore.setState({ user: profile as never, isAuthenticated: true })
   server.use(
     http.get('/api/v1/profile', () => HttpResponse.json({ user: profile })),
     http.get('/api/v1/localization_settings', () => HttpResponse.json({ localization: { ...DEFAULT_LOCALE, language: 'es' } })),

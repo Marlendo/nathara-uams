@@ -130,7 +130,7 @@ services:
       retries: 3
 
   db:
-    image: postgres:16.15-alpine
+    image: postgres:18-alpine # ARSIP-UPSTREAM-TIDAK-DIPAKAI (deploy pakai docker-compose.prod.yml + cluster sentral)
     restart: unless-stopped
     environment:
       POSTGRES_DB:       fixflow_production

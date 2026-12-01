@@ -7,7 +7,7 @@ Rails.application.configure do
   config.public_file_server.headers = { "cache-control" => "public, max-age=#{1.year.to_i}" }
 
   # Active Storage: an S3-compatible server (MINIO_*), or, with FILE_STORAGE=disk (the lite install), a folder on the disk
-  config.active_storage.service = ENV["FILE_STORAGE"] == "disk" ? :disk : :minio
+  config.active_storage.service = ENV.fetch("ACTIVE_STORAGE_SERVICE", ENV["FILE_STORAGE"] == "disk" ? "disk" : "r2").to_sym
 
   # SSL
   config.assume_ssl  = true

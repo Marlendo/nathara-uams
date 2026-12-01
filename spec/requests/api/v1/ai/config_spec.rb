@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Api::V1::Ai::Config", type: :request do
   let(:organization) { create(:organization) }
-  let(:user) { create(:user, organization: organization, role: "technician") }
+  let(:user) { create(:user, :admin, organization: organization, role: "technician") }
 
   around do |example|
     saved = ENV.values_at("AI_ENABLED", "ANTHROPIC_API_KEY", "AI_MODEL")

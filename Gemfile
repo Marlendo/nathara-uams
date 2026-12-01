@@ -4,9 +4,13 @@ gem "rails", "~> 8.1.2"
 gem "pg", "~> 1.1"
 gem "puma", ">= 5.0"
 
-# Auth
-gem "devise", "~> 5.0"
-gem "devise-jwt", "~> 0.12"
+# Auth: SSO pusat Nathara (Model B final). Devise/devise-jwt/rotp/net-ldap
+# DIMATIKAN TOTAL (kill-list K-1/K-2/K-4/K-5). Verifikasi JWT RS256 via `jwt`
+# (JWKS prod, cache 10 mnt) di Sso::TokenVerifier.
+gem "jwt", "~> 3.0"
+# QUARANTINE fase-1 (K-3): HANYA untuk ApiKey mesin yang lama (bcrypt digest).
+# DILARANG untuk password user (password user DIMATIKAN total). Tahap-2 KILL
+# setelah rotasi paksa semua kunci bcrypt -> sha256-only.
 gem "bcrypt", "~> 3.1" # ApiKey hashes keys with BCrypt directly
 
 # Multi-tenancy
@@ -111,8 +115,7 @@ group :test do
   gem "webmock",                    "~> 3.24"
 end
 
-gem "rotp", "~> 6.3"
-
+# rotp DIMATIKAN (K-4): 2FA ikut IdP prod (SSO pusat), bukan TOTP lokal.
 gem "web-push", "~> 3.1"
 
-gem "net-ldap", "~> 0.19"
+# net-ldap DIMATIKAN (K-5): direktori perusahaan bukan SSO Nathara.

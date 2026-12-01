@@ -5,11 +5,14 @@ module Api
     # the one request whose unguessable token was given. See PublicWorkRequest and the throttles in
     # config/initializers/rack_attack.rb.
     class WorkRequestsController < Api::V1::BaseController
-      skip_before_action :authenticate_user!
+      skip_before_action :authenticate_sso!
       skip_before_action :set_current_context
 
       MAX_BODY = 16.kilobytes
 
+      # Portal publik default-MATI (fail-closed 404) sampai PM/Security spec-kan.
+      # Aktifkan eksplisit via UAMS_PORTAL_ENABLED=true (human approve).
+      before_action :require_portal_enabled
       before_action { use_secure_headers_override(:no_referrer) }
       before_action :limit_body_size, only: :create
       before_action :load_company
@@ -75,6 +78,13 @@ module Api
         return if request.content_length.to_i <= MAX_BODY
 
         render_error("The request is too large", :content_too_large, code: "PAYLOAD_TOO_LARGE")
+      end
+
+      # Portal publik default-MATI (keputusan human 2026-12-01 butir d).
+      def require_portal_enabled
+        return if ENV["UAMS_PORTAL_ENABLED"] == "true"
+
+        render_error("Not found", :not_found, code: "PORTAL_DISABLED")
       end
 
       def form_open? = @company.settings_with_defaults["public_requests_enabled"] != false

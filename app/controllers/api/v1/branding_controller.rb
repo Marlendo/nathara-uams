@@ -3,7 +3,7 @@ module Api
     # How this install looks. Reading it is public: the sign-in page needs the logo, colour and
     # headline before anyone has signed in. Changing it is for administrators.
     class BrandingController < Api::V1::BaseController
-      skip_before_action :authenticate_user!, only: :show
+      skip_before_action :authenticate_sso!, only: :show
       skip_before_action :set_current_context, only: :show
       before_action :require_admin!, only: :update
 
@@ -51,7 +51,7 @@ module Api
       end
 
       def defaults
-        OrganizationBranding::DEFAULTS.merge("name" => "FixFlow", "logo_url" => nil, "favicon_url" => nil)
+        OrganizationBranding::DEFAULTS.merge("name" => "Nathara UAMS", "logo_url" => nil, "favicon_url" => nil)
       end
 
       def payload(org)

@@ -40,7 +40,7 @@ function renderAt(url: string, routes: { path: string; element: React.ReactNode 
 }
 
 function signInAs(role: string) {
-  useAuthStore.setState({ user: { id: 1, email: 'a@b.c', full_name: 'Test', role, organization_id: 1 } as never, token: 't', isAuthenticated: true })
+  useAuthStore.setState({ user: { id: 1, email: 'a@b.c', full_name: 'Test', role, organization_id: 1 } as never, isAuthenticated: true })
 }
 
 beforeEach(() => {

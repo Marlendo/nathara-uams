@@ -1,27 +1,11 @@
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Zap } from 'lucide-react'
 import { label } from '@/i18n'
 import { Button } from '@/components/ui/Button'
-import { Input } from '@/components/ui/Input'
 import { LanguageSelect } from '@/components/ui/LanguageSelect'
 import { PageLoader } from '@/components/shared/PageLoader'
-import { useAcceptInvitation, useInvitation } from '@/hooks/useAuth'
-
-const schema = z
-  .object({
-    password: z.string().min(10, 'auth.errors.password_min'),
-    password_confirmation: z.string(),
-  })
-  .refine((v) => v.password === v.password_confirmation, {
-    message: 'auth.errors.passwords_match',
-    path: ['password_confirmation'],
-  })
-
-type FormValues = z.infer<typeof schema>
+import { useAcceptInvitation, useInvitation, goToSsoLogin } from '@/hooks/useAuth'
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
@@ -39,17 +23,14 @@ function Shell({ children }: { children: React.ReactNode }) {
   )
 }
 
+// Undangan TANPA password (ADAPT SSO): terima token -> login via SSO pusat
+// (linking otomatis via email di sisi server).
 export function AcceptInvitePage() {
   const { t } = useTranslation()
   const [params] = useSearchParams()
   const token = params.get('token')
   const { data: invitation, isLoading, isError } = useInvitation(token)
   const { mutate: accept, isPending } = useAcceptInvitation(token ?? '')
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<FormValues>({ resolver: zodResolver(schema) })
 
   if (token && isLoading) return <PageLoader />
 
@@ -81,31 +62,19 @@ export function AcceptInvitePage() {
       </div>
 
       <div className="rounded-lg border border-gray-200 bg-white p-8 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-        <form onSubmit={handleSubmit((v) => accept(v))} className="space-y-4">
-          <Input id="email" label={t('auth.email')} value={invitation.email} readOnly disabled />
-          <Input
-            id="password"
-            type="password"
-            label={t('auth.password')}
-            placeholder="••••••••"
-            autoComplete="new-password"
-            error={errors.password?.message && t(errors.password.message)}
-            {...register('password')}
-          />
-            <p className="-mt-2 text-xs text-gray-500 dark:text-gray-400">{t('auth.password_hint')}</p>
-          <Input
-            id="password_confirmation"
-            type="password"
-            label={t('auth.confirm_password')}
-            placeholder="••••••••"
-            autoComplete="new-password"
-            error={errors.password_confirmation?.message && t(errors.password_confirmation.message)}
-            {...register('password_confirmation')}
-          />
-          <Button type="submit" className="w-full" loading={isPending}>
-            {t('auth.invite.submit')}
-          </Button>
-        </form>
+        <p className="mb-4 text-center text-sm text-gray-500 dark:text-gray-400">
+          {t('auth.invite.sso_help', { email: invitation.email })}
+        </p>
+        <Button className="w-full" loading={isPending} onClick={() => accept()}>
+          {t('auth.invite.submit_sso')}
+        </Button>
+        <button
+          type="button"
+          className="mt-2 block w-full text-center text-sm text-gray-500 dark:text-gray-400 hover:underline"
+          onClick={() => goToSsoLogin()}
+        >
+          {t('auth.invite.already_have_sso')}
+        </button>
       </div>
     </Shell>
   )

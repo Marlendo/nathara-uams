@@ -2,7 +2,7 @@
   "ai": {
     "page": {
       "title": "AI",
-      "description": "Choose which AI provider FixFlow's assistant uses. AI is off until you pick one.",
+      "description": "Choose which AI provider Nathara UAMS's assistant uses. AI is off until you pick one.",
       "denied": "Access Denied. Only administrators can manage AI settings.",
       "load_failed": "The AI settings could not be loaded.",
       "try_again": "Try again"
@@ -36,20 +36,20 @@
       "model_local_help": "The name of the model the program serves, for example llama3.1.",
       "base_url": "Address",
       "base_url_openai_compatible": "The service's address, ending in /v1. It must start with https://. For example https://api.openai.com/v1.",
-      "base_url_local": "Where the program listens. Ollama: http://localhost:11434/v1. If FixFlow runs in Docker and the model runs on the same machine, use http://host.docker.internal:11434/v1.",
+      "base_url_local": "Where the program listens. Ollama: http://localhost:11434/v1. If Nathara UAMS runs in Docker and the model runs on the same machine, use http://host.docker.internal:11434/v1.",
       "api_key": "Key",
       "api_key_optional": "Key (if it asks for one)",
       "api_key_saved": "Saved. Leave blank to keep it.",
       "api_key_note": "Kept encrypted and never shown again. It is sent only to {{where}}.",
       "api_key_host": "If you change the address to another host, enter the key again: a key belongs to the host it was given for.",
-      "api_key_environment": "The key is set in the server's .env file. Enter it here to move it into FixFlow."
+      "api_key_environment": "The key is set in the server's .env file. Enter it here to move it into Nathara UAMS."
     },
     "privacy": {
       "title": "Where your data goes",
       "none": "Nothing is sent anywhere.",
       "anthropic": "Work order details are sent to Anthropic's service (api.anthropic.com) when someone uses the assistant. Read Anthropic's terms to see how it handles them.",
       "openai_compatible": "Work order details are sent over the internet to the service at {{where}} when someone uses the assistant. Read that service's terms to see how it handles them.",
-      "local": "Work order details are sent only to {{where}}, which FixFlow has checked is on this server or a private network. FixFlow cannot see what that machine does with them.",
+      "local": "Work order details are sent only to {{where}}, which Nathara UAMS has checked is on this server or a private network. Nathara UAMS cannot see what that machine does with them.",
       "sent_title": "Data sent",
       "sent": "Asset names, work order titles and descriptions, checklists, past work notes, text from attached manuals, and counts of what is open on an asset (work orders, sensor alerts, unusual readings)",
       "not_sent_title": "Data NOT sent",
@@ -64,7 +64,7 @@
       "test_failed": "The test did not work.",
       "save_failed": "The settings could not be saved.",
       "remove": "Forget these settings",
-      "remove_confirm": "Forget the AI settings? FixFlow will stop using the provider and forget every saved key.",
+      "remove_confirm": "Forget the AI settings? Nathara UAMS will stop using the provider and forget every saved key.",
       "pick_first": "Choose a provider first."
     },
     "toast": {
@@ -73,7 +73,7 @@
     },
     "features": {
       "title": "What it powers",
-      "assist": "FixFlow Assist: a chat on each work order that answers from the asset's history and manuals",
+      "assist": "Nathara UAMS Assist: a chat on each work order that answers from the asset's history and manuals",
       "needs_ai": "Choose a provider above to use these.",
       "label": {
         "priority": "Suggest a priority for new work orders",

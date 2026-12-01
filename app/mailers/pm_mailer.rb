@@ -1,5 +1,5 @@
 class PmMailer < ApplicationMailer
-  default from: ENV.fetch("MAILER_FROM", "noreply@fixflow.dev")
+  default from: ENV.fetch("MAILER_FROM", "noreply@uams.nathara.ac.id")
 
   def due_soon_summary(user, pm_list)
     @user    = user

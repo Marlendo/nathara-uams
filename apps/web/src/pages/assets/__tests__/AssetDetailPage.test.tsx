@@ -58,7 +58,7 @@ async function waitForAssetLoaded() {
 describe('AssetDetailPage', () => {
   it('renders asset name and tag correctly', async () => {
     setupHandlers()
-    useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Admin', role: 'admin', organization_id: 1 }, token: 'token', isAuthenticated: true })
+    useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Admin', role: 'admin', organization_id: 1 }, isAuthenticated: true })
     render(<AssetDetailPage />, { wrapper })
     await waitForAssetLoaded()
     expect(screen.getAllByText('FF-000001').length).toBeGreaterThan(0)
@@ -66,7 +66,7 @@ describe('AssetDetailPage', () => {
 
   it('QR code renders in overview tab', async () => {
     setupHandlers()
-    useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Admin', role: 'admin', organization_id: 1 }, token: 'token', isAuthenticated: true })
+    useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Admin', role: 'admin', organization_id: 1 }, isAuthenticated: true })
     render(<AssetDetailPage />, { wrapper })
     await waitForAssetLoaded()
     expect(screen.getByLabelText(/qr code for asset/i)).toBeInTheDocument()
@@ -74,7 +74,7 @@ describe('AssetDetailPage', () => {
 
   it('shows tabs', async () => {
     setupHandlers()
-    useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Admin', role: 'admin', organization_id: 1 }, token: 'token', isAuthenticated: true })
+    useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Admin', role: 'admin', organization_id: 1 }, isAuthenticated: true })
     render(<AssetDetailPage />, { wrapper })
     await waitForAssetLoaded()
     expect(screen.getByRole('tab', { name: /overview/i })).toBeInTheDocument()
@@ -88,7 +88,7 @@ describe('AssetDetailPage', () => {
       documents: [{ id: 1, description: null, filename: 'pump-manual.pdf', content_type: 'application/pdf', url: '/api/v1/storage/m',
         created_at: '2026-10-20T10:00:00Z', user: { id: 2, full_name: 'Tina Tech' } }],
     })))
-    useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Admin', role: 'admin', organization_id: 1 }, token: 'token', isAuthenticated: true })
+    useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Admin', role: 'admin', organization_id: 1 }, isAuthenticated: true })
     render(<AssetDetailPage />, { wrapper })
     await waitForAssetLoaded()
 
@@ -103,7 +103,7 @@ describe('AssetDetailPage', () => {
       downtimes: [{ id: 1, asset_id: 1, started_at: '2026-10-15T08:00:00Z', ended_at: null, reason: 'Overheating', open: true, hours: 4,
         started_by: null, ended_by: null }],
     })))
-    useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Admin', role: 'admin', organization_id: 1 }, token: 'token', isAuthenticated: true })
+    useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Admin', role: 'admin', organization_id: 1 }, isAuthenticated: true })
     render(<AssetDetailPage />, { wrapper })
     await waitForAssetLoaded()
 
@@ -125,7 +125,7 @@ describe('AssetDetailPage', () => {
         http.get('/api/v1/locations', () => HttpResponse.json({ locations: [] })),
         http.get('/api/v1/work_orders', () => HttpResponse.json({ work_orders: [] })),
       )
-      useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Admin', role: 'admin', organization_id: 1 }, token: 'token', isAuthenticated: true })
+      useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Admin', role: 'admin', organization_id: 1 }, isAuthenticated: true })
       render(<AssetDetailPage />, { wrapper })
       await waitForAssetLoaded()
     }
@@ -157,14 +157,14 @@ describe('AssetDetailPage', () => {
 
   it('Edit button visible for manager role', async () => {
     setupHandlers()
-    useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Manager', role: 'manager', organization_id: 1 }, token: 'token', isAuthenticated: true })
+    useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Manager', role: 'manager', organization_id: 1 }, isAuthenticated: true })
     render(<AssetDetailPage />, { wrapper })
     await waitFor(() => expect(screen.getByText('Edit')).toBeInTheDocument())
   })
 
   it('Edit button not visible for technician role', async () => {
     setupHandlers()
-    useAuthStore.setState({ user: { id: 2, email: '', full_name: 'Tech', role: 'technician', organization_id: 1 }, token: 'token', isAuthenticated: true })
+    useAuthStore.setState({ user: { id: 2, email: '', full_name: 'Tech', role: 'technician', organization_id: 1 }, isAuthenticated: true })
     render(<AssetDetailPage />, { wrapper })
     await waitForAssetLoaded()
     expect(screen.queryByText('Edit')).not.toBeInTheDocument()

@@ -11,7 +11,7 @@ import { applyBrandColor, brandRamp, contrastWithWhite, isHexColor, MIN_CONTRAST
 import type { BrandingSettings } from '@/api/settings'
 
 const PRESETS = [
-  { name: 'FixFlow Blue', color: '#2563eb' },
+  { name: 'Nathara UAMS Blue', color: '#2563eb' },
   { name: 'Forest Green', color: '#15803d' },
   { name: 'Corporate Gray', color: '#475569' },
   { name: 'Navy', color: '#1e3a5f' },

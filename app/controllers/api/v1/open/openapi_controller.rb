@@ -8,7 +8,7 @@ module Api
         skip_around_action :in_the_keys_company
 
         def show
-          render json: PublicApiSpec.document(server: "#{Directory.api_url}/api/v1/open")
+          render json: PublicApiSpec.document(server: "#{EmailSetup.base_url}/api/v1/open")
         end
       end
     end

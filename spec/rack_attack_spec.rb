@@ -14,29 +14,29 @@ RSpec.describe Rack::Attack, type: :request do
     end
   end
 
-  describe "sign-in throttle" do
-    it "allows up to 10 sign-in attempts per minute" do
-      10.times do
-        post "/api/v1/auth/sign_in",
-          params: { user: { email: "x@x.com", password: "wrong" } }.to_json,
+  describe "SSO handoff throttle" do
+    it "allows up to 20 handoff validations per minute" do
+      20.times do
+        post "/api/v1/sso/session",
+          params: { token: "wrong" }.to_json,
           headers: { "Content-Type" => "application/json", "REMOTE_ADDR" => "1.2.3.4" }
         expect(response.status).not_to eq(429)
       end
     end
 
-    it "throttles the 11th sign-in attempt" do
-      11.times do
-        post "/api/v1/auth/sign_in",
-          params: { user: { email: "x@x.com", password: "wrong" } }.to_json,
+    it "throttles the 21st handoff attempt" do
+      21.times do
+        post "/api/v1/sso/session",
+          params: { token: "wrong" }.to_json,
           headers: { "Content-Type" => "application/json", "REMOTE_ADDR" => "5.6.7.8" }
       end
       expect(response.status).to eq(429)
     end
 
     it "returns JSON with error code on throttle" do
-      11.times do
-        post "/api/v1/auth/sign_in",
-          params: { user: { email: "x@x.com", password: "wrong" } }.to_json,
+      21.times do
+        post "/api/v1/sso/session",
+          params: { token: "wrong" }.to_json,
           headers: { "Content-Type" => "application/json", "REMOTE_ADDR" => "9.10.11.12" }
       end
       body = response.parsed_body
@@ -177,25 +177,25 @@ RSpec.describe Rack::Attack, type: :request do
       def route_path(path) = described_class.route_path(Rack::Attack::Request.new(Rack::MockRequest.env_for("/", "PATH_INFO" => path)))
 
       it "reads an address as the router does: without a format, a trailing slash or doubled slashes" do
-        expect(route_path("/api/v1/auth/sign_in")).to eq("/api/v1/auth/sign_in")
-        expect(route_path("/api/v1/auth/sign_in.json")).to eq("/api/v1/auth/sign_in")
-        expect(route_path("/api/v1/auth/sign_in/")).to eq("/api/v1/auth/sign_in")
-        expect(route_path("//api/v1//auth/sign_in")).to eq("/api/v1/auth/sign_in")
+        expect(route_path("/api/v1/sso/session")).to eq("/api/v1/sso/session")
+        expect(route_path("/api/v1/sso/session.json")).to eq("/api/v1/sso/session")
+        expect(route_path("/api/v1/sso/session/")).to eq("/api/v1/sso/session")
+        expect(route_path("//api/v1//sso/session")).to eq("/api/v1/sso/session")
         expect(route_path("/api/v1/work_requests/abc123.json")).to eq("/api/v1/work_requests/abc123")
       end
     end
 
-    def sign_in_attempt(path, ip)
-      post path, params: { user: { email: "x@x.com", password: "wrong" } }.to_json,
+    def sso_attempt(path, ip)
+      post path, params: { token: "wrong" }.to_json,
                  headers: { "Content-Type" => "application/json", "REMOTE_ADDR" => ip }
       response.status
     end
 
-    it "counts sign-ins sent to /sign_in.json, /sign_in/ and //sign_in with the others" do
-      paths = ["/api/v1/auth/sign_in", "/api/v1/auth/sign_in.json", "/api/v1/auth/sign_in/", "//api/v1/auth/sign_in"]
-      statuses = 12.times.map { |i| sign_in_attempt(paths[i % paths.size], "21.1.1.1") }
+    it "counts handoffs sent to /session.json, /session/ and //session with the others" do
+      paths = ["/api/v1/sso/session", "/api/v1/sso/session.json", "/api/v1/sso/session/", "//api/v1/sso/session"]
+      statuses = 22.times.map { |i| sso_attempt(paths[i % paths.size], "21.1.1.1") }
 
-      expect(statuses.first(10)).to all(be_in([401, 404]))
+      expect(statuses.first(20)).to all(be_in([401, 503]))
       expect(statuses.last(2)).to all(eq(429))
     end
 

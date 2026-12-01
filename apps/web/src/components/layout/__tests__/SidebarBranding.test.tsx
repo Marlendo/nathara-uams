@@ -14,7 +14,7 @@ const mount = () => render(
 )
 
 beforeEach(() => {
-  useAuthStore.setState({ user: { id: 1, email: 'a@b.c', full_name: 'Ada', role: 'admin', organization_id: 1 } as never, token: 't', isAuthenticated: true })
+  useAuthStore.setState({ user: { id: 1, email: 'a@b.c', full_name: 'Ada', role: 'admin', organization_id: 1 } as never, isAuthenticated: true })
 })
 
 describe('Sidebar branding', () => {

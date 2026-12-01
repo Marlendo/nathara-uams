@@ -67,7 +67,7 @@ function Where() {
 }
 
 function renderPage(role = 'technician') {
-  useAuthStore.setState({ user: { id: 1, email: 'a@b.c', full_name: 'Test', role, organization_id: 1 } as never, token: 't', isAuthenticated: true })
+  useAuthStore.setState({ user: { id: 1, email: 'a@b.c', full_name: 'Test', role, organization_id: 1 } as never, isAuthenticated: true })
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })}>
       <MemoryRouter initialEntries={['/assets/scan']}>

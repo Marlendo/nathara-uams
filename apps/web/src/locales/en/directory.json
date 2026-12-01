@@ -2,8 +2,8 @@
   "directory": {
     "page": {
       "title": "Company sign-in",
-      "description": "Let people sign in with their work account instead of a FixFlow password.",
-      "note": "Accounts made in FixFlow keep their password, so the administrator account you made here is your way back in if the directory is ever down. People who sign in through the directory get an account on their first sign-in, and the directory keeps their password.",
+      "description": "Let people sign in with their work account instead of a Nathara UAMS password.",
+      "note": "Accounts made in Nathara UAMS keep their password, so the administrator account you made here is your way back in if the directory is ever down. People who sign in through the directory get an account on their first sign-in, and the directory keeps their password.",
       "load_failed": "The company sign-in settings could not be loaded.",
       "try_again": "Try again"
     },
@@ -23,7 +23,7 @@
       "groups_claim": "Name of the groups in the sign-in",
       "groups_claim_help": "Usually groups. For Microsoft Entra app roles, use roles.",
       "trust_email": "Trust email addresses the provider has not verified",
-      "trust_email_help": "Careful: when this is on, someone who can set any email address at the provider could sign in as an existing FixFlow person. Leave it off unless only your own company's people can sign in there (a single Microsoft Entra tenant, for example).",
+      "trust_email_help": "Careful: when this is on, someone who can set any email address at the provider could sign in as an existing Nathara UAMS person. Leave it off unless only your own company's people can sign in there (a single Microsoft Entra tenant, for example).",
       "redirect": "Redirect address to register at the provider",
       "redirect_help": "Add this exact address as an allowed redirect (callback) address in the provider's app settings.",
       "copy": "Copy",
@@ -35,7 +35,7 @@
     },
     "ldap": {
       "title": "LDAP and Active Directory",
-      "help": "People type their directory username or email and password on the FixFlow sign-in screen, and FixFlow checks them with your directory server. For Active Directory, use sAMAccountName as a login attribute, objectGUID as the ID attribute and memberOf for groups.",
+      "help": "People type their directory username or email and password on the Nathara UAMS sign-in screen, and Nathara UAMS checks them with your directory server. For Active Directory, use sAMAccountName as a login attribute, objectGUID as the ID attribute and memberOf for groups.",
       "enabled": "Sign people in through the directory server",
       "host": "Server",
       "port": "Port",
@@ -49,7 +49,7 @@
       "ca": "Certificate authority (optional)",
       "ca_help": "Paste your company's certificate authority (PEM text) if the server uses a certificate it issued.",
       "bind_dn": "Service account",
-      "bind_dn_help": "The distinguished name of a read-only account FixFlow uses to look people up. Leave blank if the directory allows anonymous searches.",
+      "bind_dn_help": "The distinguished name of a read-only account Nathara UAMS uses to look people up. Leave blank if the directory allows anonymous searches.",
       "bind_password": "Service account password",
       "user_base": "Where to search for people",
       "user_base_help": "For example ou=people,dc=acme,dc=com.",
@@ -105,7 +105,7 @@
       "saving": "Saving…",
       "remove": "Remove company sign-in",
       "removing": "Removing…",
-      "remove_confirm": "Remove the company sign-in settings? People will sign in with FixFlow passwords only, and the directory secrets are forgotten. People who signed in through the directory keep their accounts, and an administrator can give them a password."
+      "remove_confirm": "Remove the company sign-in settings? People will sign in with Nathara UAMS passwords only, and the directory secrets are forgotten. People who signed in through the directory keep their accounts, and an administrator can give them a password."
     },
     "toast": {
       "saved": "Company sign-in settings saved.",

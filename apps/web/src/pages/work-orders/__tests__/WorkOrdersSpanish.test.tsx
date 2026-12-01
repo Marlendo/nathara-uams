@@ -42,7 +42,7 @@ function renderIn(ui: React.ReactNode, url = '/') {
 describe('work order screens in Spanish', () => {
   beforeEach(() => {
     setLanguage('es', false)
-    useAuthStore.setState({ user: { id: 2, email: '', full_name: 'Carlos Tech', role: 'admin', organization_id: 1 }, token: 't', isAuthenticated: true })
+    useAuthStore.setState({ user: { id: 2, email: '', full_name: 'Carlos Tech', role: 'admin', organization_id: 1 }, isAuthenticated: true })
   })
 
   it('the list says its title, tabs, statuses and priorities in Spanish', async () => {

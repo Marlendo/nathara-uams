@@ -22,7 +22,7 @@ function renderPage() {
 
 describe('creating a schedule', () => {
   beforeEach(() => {
-    useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Admin', role: 'admin', organization_id: 1 }, token: 'tok', isAuthenticated: true })
+    useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Admin', role: 'admin', organization_id: 1 }, isAuthenticated: true })
     server.use(
       http.get('/api/v1/assets', () => HttpResponse.json({ assets: [pump], meta })),
       http.get('/api/v1/assets/7', () => HttpResponse.json({ data: pump, meta })),

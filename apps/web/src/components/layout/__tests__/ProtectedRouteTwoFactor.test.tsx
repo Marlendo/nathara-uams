@@ -24,19 +24,19 @@ beforeEach(() => useAuthStore.getState().clearAuth())
 
 describe('ProtectedRoute and two-factor sign-in', () => {
   it('sends a person whose company requires it, and who has not set it up, to the set-up screen from any page', () => {
-    useAuthStore.setState({ user: { ...person, two_factor_setup_required: true } as never, token: 't', isAuthenticated: true })
+    useAuthStore.setState({ user: { ...person, two_factor_setup_required: true } as never, isAuthenticated: true })
     renderAt('/dashboard')
     expect(screen.getByText('Set up screen')).toBeInTheDocument()
   })
 
   it('lets them stay on the set-up screen', () => {
-    useAuthStore.setState({ user: { ...person, two_factor_setup_required: true } as never, token: 't', isAuthenticated: true })
+    useAuthStore.setState({ user: { ...person, two_factor_setup_required: true } as never, isAuthenticated: true })
     renderAt('/two-factor-setup')
     expect(screen.getByText('Set up screen')).toBeInTheDocument()
   })
 
   it('leaves everyone else alone', () => {
-    useAuthStore.setState({ user: { ...person, two_factor_setup_required: false } as never, token: 't', isAuthenticated: true })
+    useAuthStore.setState({ user: { ...person, two_factor_setup_required: false } as never, isAuthenticated: true })
     renderAt('/dashboard')
     expect(screen.getByText('Dashboard here')).toBeInTheDocument()
   })

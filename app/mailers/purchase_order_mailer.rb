@@ -1,5 +1,5 @@
 class PurchaseOrderMailer < ApplicationMailer
-  default from: ENV.fetch("MAILER_FROM", "noreply@fixflow.dev")
+  default from: ENV.fetch("MAILER_FROM", "noreply@uams.nathara.ac.id")
 
   def requested(manager, order)
     @manager = manager

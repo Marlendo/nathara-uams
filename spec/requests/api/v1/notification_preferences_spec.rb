@@ -2,8 +2,8 @@ require "rails_helper"
 
 RSpec.describe "Notification preferences", type: :request do
   let(:organization) { create(:organization) }
-  let(:user)  { create(:user, organization: organization) }
-  let(:other) { create(:user, organization: organization) }
+  let(:user)  { create(:user, :admin, organization: organization) }
+  let(:other) { create(:user, :admin, organization: organization) }
 
   def change(preferences, as: user)
     patch "/api/v1/notification_preferences", params: { preferences: preferences }, as: :json, headers: auth_headers_for(as)

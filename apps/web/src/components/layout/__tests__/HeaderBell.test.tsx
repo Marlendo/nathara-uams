@@ -26,7 +26,7 @@ function renderHeader() {
 
 describe('the header bell', () => {
   beforeEach(() => {
-    useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Admin User', role: 'admin', organization_id: 1, created_at: '' }, token: 't', isAuthenticated: true })
+    useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Admin User', role: 'admin', organization_id: 1, created_at: '' }, isAuthenticated: true })
     useRealtimeStore.setState({ newAlerts: [], connected: false })
   })
 

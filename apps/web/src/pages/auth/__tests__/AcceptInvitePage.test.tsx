@@ -37,13 +37,13 @@ describe('AcceptInvitePage', () => {
     vi.mocked(authApi.acceptInvitation).mockReset()
   })
 
-  it('greets the invited person with the company, role and email', async () => {
+  it('greets the invited person with the company, role and email (no password)', async () => {
     vi.mocked(authApi.invitation).mockResolvedValue(details)
     renderAt('/accept-invite?token=abc')
 
     expect(await screen.findByRole('heading', { name: /join acme corp/i })).toBeInTheDocument()
     expect(screen.getByText(/hi nina/i)).toHaveTextContent(/technician/)
-    expect(screen.getByLabelText('Email')).toHaveValue('nina@acme.com')
+    expect(screen.queryByLabelText('Password')).not.toBeInTheDocument()
     expect(authApi.invitation).toHaveBeenCalledWith('abc')
   })
 
@@ -62,35 +62,15 @@ describe('AcceptInvitePage', () => {
     expect(authApi.invitation).not.toHaveBeenCalled()
   })
 
-  it('rejects mismatched passwords without calling the API', async () => {
+  it('accepts without password and goes to sign in', async () => {
     vi.mocked(authApi.invitation).mockResolvedValue(details)
+    vi.mocked(authApi.acceptInvitation).mockResolvedValue({ message: 'ok' } as never)
     renderAt('/accept-invite?token=abc')
-    await screen.findByLabelText('Password')
+    await screen.findByRole('button', { name: /accept/i })
 
-    await userEvent.type(screen.getByLabelText('Password'), 'newpassword1')
-    await userEvent.type(screen.getByLabelText('Confirm password'), 'different1')
-    await userEvent.click(screen.getByRole('button', { name: /set password/i }))
+    await userEvent.click(screen.getByRole('button', { name: /accept/i }))
 
-    expect(await screen.findByText(/passwords do not match/i)).toBeInTheDocument()
-    expect(authApi.acceptInvitation).not.toHaveBeenCalled()
-  })
-
-  it('sets the password with the token and goes to sign in', async () => {
-    vi.mocked(authApi.invitation).mockResolvedValue(details)
-    vi.mocked(authApi.acceptInvitation).mockResolvedValue({} as never)
-    renderAt('/accept-invite?token=abc')
-    await screen.findByLabelText('Password')
-
-    await userEvent.type(screen.getByLabelText('Password'), 'newpassword1')
-    await userEvent.type(screen.getByLabelText('Confirm password'), 'newpassword1')
-    await userEvent.click(screen.getByRole('button', { name: /set password/i }))
-
-    await waitFor(() =>
-      expect(authApi.acceptInvitation).toHaveBeenCalledWith('abc', {
-        password: 'newpassword1',
-        password_confirmation: 'newpassword1',
-      }),
-    )
+    await waitFor(() => expect(authApi.acceptInvitation).toHaveBeenCalledWith('abc'))
     expect(await screen.findByText('login screen')).toBeInTheDocument()
   })
 })

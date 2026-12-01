@@ -84,37 +84,6 @@ export function useReactivateUser() {
   })
 }
 
-export function useResetUserPassword() {
-  return useMutation({
-    mutationFn: usersApi.resetPassword,
-    onError: failureMessage('Could not create a reset link.'),
-  })
-}
-
-export function useUnlockUser() {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: usersApi.unlock,
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['users'] })
-      toast.success('Account unlocked. They can sign in now.')
-    },
-    onError: failureMessage('Could not unlock the account.'),
-  })
-}
-
-export function useResetUserTwoFactor() {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: usersApi.resetTwoFactor,
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['users'] })
-      toast.success('Two-factor sign-in is off for that person, and they are signed out. They sign in with their password.')
-    },
-    onError: failureMessage('Could not reset two-factor sign-in.'),
-  })
-}
-
 export function useBulkChangeRole() {
   const qc = useQueryClient()
   return useMutation({

@@ -36,7 +36,7 @@ module Api
         config.enabled = true
         return render_invalid(config) unless config.valid?
 
-        content = ChatMessage::Content.new(title: "FixFlow is connected",
+        content = ChatMessage::Content.new(title: "Nathara UAMS is connected",
                                            body: "This is a test message from #{current_user.full_name}.",
                                            link: EmailSetup.base_url)
         ChatDelivery.new(config).deliver(content)

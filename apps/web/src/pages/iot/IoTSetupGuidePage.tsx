@@ -98,7 +98,7 @@ const STEPS = [
     num: 1,
     icon: Key,
     title: 'Create API Key',
-    description: 'Generate an API key to authenticate your IoT devices with FixFlow.',
+    description: 'Generate an API key to authenticate your IoT devices with Nathara UAMS.',
     action: <Link to="/settings/api-keys"><Button>Go to API Keys →</Button></Link>,
   },
   {
@@ -139,7 +139,7 @@ export function IoTSetupGuidePage() {
     <div className="max-w-2xl mx-auto space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Connect Your First IoT Device</h1>
-        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Follow these steps to start sending sensor data to FixFlow.</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Follow these steps to start sending sensor data to Nathara UAMS.</p>
       </div>
 
       {/* Vertical stepper */}

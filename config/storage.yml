@@ -21,3 +21,14 @@ minio:
   bucket: <%= ENV.fetch("MINIO_BUCKET", "fixflow") %>
   endpoint: <%= ENV.fetch("MINIO_ENDPOINT", "http://localhost:9000") %>
   force_path_style: true
+
+# Cloudflare R2 PROD (WAJIB untuk deploy; bucket nathara-uams).
+# Kredensial via file VPS (DevOps wiring file-to-file dari APPS_R2_* sentral).
+r2:
+  service: S3
+  access_key_id: <%= ENV["R2_ACCESS_KEY_ID"] %>
+  secret_access_key: <%= ENV["R2_SECRET_ACCESS_KEY"] %>
+  region: <%= ENV.fetch("R2_REGION", "auto") %>
+  bucket: <%= ENV.fetch("R2_BUCKET", "nathara-uams") %>
+  endpoint: <%= ENV["R2_ENDPOINT"] %>
+  force_path_style: false

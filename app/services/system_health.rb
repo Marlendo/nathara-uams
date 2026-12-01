@@ -10,7 +10,7 @@ class SystemHealth
   PROBE_TIMEOUT = 2
   BOOTED_AT = Time.current
   MQTT_OFF = { configured: false, broker: nil, reachable: nil, connected: nil, last_message_at: nil }.freeze
-  NOT_CONNECTED = "The broker answers but FixFlow is not subscribed to it. The web server connects a few seconds after it " \
+  NOT_CONNECTED = "The broker answers but Nathara UAMS is not subscribed to it. The web server connects a few seconds after it " \
                   "starts and keeps retrying; if this stays, look for \"[MQTT]\" in the server log.".freeze
 
   def initialize(organization, env: ENV)
@@ -126,7 +126,7 @@ class SystemHealth
     return check("error", "The MQTT broker #{host}:#{port} did not answer.", **facts) if reachable == false
     return check("warning", NOT_CONNECTED, **facts) unless state[:connected]
 
-    check("ok", "FixFlow is connected to the MQTT broker.", **facts)
+    check("ok", "Nathara UAMS is connected to the MQTT broker.", **facts)
   end
 
   def mqtt_state

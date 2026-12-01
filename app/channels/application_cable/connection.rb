@@ -8,19 +8,20 @@ module ApplicationCable
 
     private
 
+    # Live-update memakai sesi aplikasi SSO (cookie signed "uams-sso"), bukan
+    # lagi JWT Devise (dimatikan total). Guard sama dengan request biasa:
+    # user aktif + role admin + scope UAMS.
     def find_verified_user
-      token = request.params[:token] ||
-              request.headers["Authorization"].to_s.split(" ").last
+      return reject_unauthorized_connection unless SsoConfig.session_configured?
 
-      return reject_unauthorized_connection unless token.present?
+      session = ::Sso::Session.read(cookies)
+      user = session && User.find_by(id: session[:data]["uid"])
 
-      payload = Warden::JWTAuth::TokenDecoder.new.call(token)
-      # Same rules as a normal request: the token's session must still be live (signing out,
-      # revoking it, a password change or deactivation end it) and the user active.
-      user = User.find_by(id: payload["sub"])
-
-      user&.active? && !User.jwt_revoked?(payload, user) ? user : reject_unauthorized_connection
-    rescue JWT::DecodeError
+      ok = user&.active? &&
+           user.role == "admin" &&
+           session[:data]["scope"].to_s == SsoConfig::APP_SCOPE
+      ok ? user : reject_unauthorized_connection
+    rescue ::Sso::Session::NotConfigured
       reject_unauthorized_connection
     end
   end

@@ -1,16 +1,13 @@
 # Loads a demo company with sample assets, work orders, PM schedules, IoT rules and
-# sensor readings, so people can try FixFlow without entering data by hand.
+# sensor readings, so people can try the app without entering data by hand.
 #
 # Only for empty installs: it refuses when a real company already exists, and in
-# production it needs explicit confirmation because it creates accounts with a
-# well-known password.
+# production it needs explicit confirmation. Demo accounts have NO password
+# (password lokal DIMATIKAN total; login via SSO pusat Nathara).
 class DemoDataService
   class Refused < StandardError; end
 
   DEMO_SUBDOMAIN = "demo".freeze
-  DEMO_PASSWORD  = "password123".freeze
-  # A well-known password on purpose, so the password rules (PasswordPolicy) are switched off for these accounts.
-  DEMO_ACCOUNT   = { password: DEMO_PASSWORD, password_confirmation: DEMO_PASSWORD, skip_password_policy: true }.freeze
   DEMO_LOGINS    = %w[admin@demo.com manager@demo.com tech1@demo.com tech2@demo.com].freeze
 
   def self.load!(confirmed: false)
@@ -23,25 +20,21 @@ class DemoDataService
       end
 
       admin = User.find_or_create_by!(email: "admin@demo.com") do |u|
-        u.assign_attributes(DEMO_ACCOUNT)
         u.first_name = "Alice"; u.last_name = "Admin"
         u.role = :admin; u.organization = org
       end
 
       manager = User.find_or_create_by!(email: "manager@demo.com") do |u|
-        u.assign_attributes(DEMO_ACCOUNT)
         u.first_name = "Bob"; u.last_name = "Manager"
         u.role = :manager; u.organization = org
       end
 
       tech1 = User.find_or_create_by!(email: "tech1@demo.com") do |u|
-        u.assign_attributes(DEMO_ACCOUNT)
         u.first_name = "Carlos"; u.last_name = "Tech"
         u.role = :technician; u.organization = org
       end
 
       tech2 = User.find_or_create_by!(email: "tech2@demo.com") do |u|
-        u.assign_attributes(DEMO_ACCOUNT)
         u.first_name = "Diana"; u.last_name = "Tech"
         u.role = :technician; u.organization = org
       end
@@ -154,7 +147,7 @@ class DemoDataService
 
   def self.ensure_allowed!(confirmed)
     if Rails.env.production? && !confirmed
-      raise Refused, "Demo data creates accounts with the password \"#{DEMO_PASSWORD}\". " \
+      raise Refused, "Demo data is only for empty installs. " \
                      "To load it on a production install, run again with CONFIRM=yes."
     end
 

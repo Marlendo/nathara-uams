@@ -11,7 +11,7 @@ import type { User } from '@/types'
 const person = (language?: string) => ({ id: 1, email: 'a@b.test', full_name: 'Ana Ruiz', role: 'technician', organization_id: 1, language }) as User
 
 afterEach(() => {
-  act(() => useAuthStore.setState({ user: null, token: null, isAuthenticated: false }))
+  act(() => useAuthStore.setState({ user: null, isAuthenticated: false }))
   localStorage.clear()
 })
 

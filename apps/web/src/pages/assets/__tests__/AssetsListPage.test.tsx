@@ -46,7 +46,7 @@ function setupHandlers(assets = mockAssets) {
 describe('AssetsListPage', () => {
   it('renders asset list from mock API', async () => {
     setupHandlers()
-    useAuthStore.setState({ user: { id: 1, email: 'test@test.com', full_name: 'Test', role: 'admin', organization_id: 1 }, token: 'token', isAuthenticated: true })
+    useAuthStore.setState({ user: { id: 1, email: 'test@test.com', full_name: 'Test', role: 'admin', organization_id: 1 }, isAuthenticated: true })
     render(<AssetsListPage />, { wrapper })
     await waitFor(() => expect(screen.getByText('Pump-01')).toBeInTheDocument())
     expect(screen.getByText('Compressor-01')).toBeInTheDocument()
@@ -60,14 +60,14 @@ describe('AssetsListPage', () => {
 
   it('hides New Asset button for technician role', async () => {
     setupHandlers()
-    useAuthStore.setState({ user: { id: 2, email: 'tech@test.com', full_name: 'Tech', role: 'technician', organization_id: 1 }, token: 'token', isAuthenticated: true })
+    useAuthStore.setState({ user: { id: 2, email: 'tech@test.com', full_name: 'Tech', role: 'technician', organization_id: 1 }, isAuthenticated: true })
     render(<AssetsListPage />, { wrapper })
     await waitFor(() => expect(screen.queryByText('New Asset')).not.toBeInTheDocument())
   })
 
   it('shows New Asset button for admin role', async () => {
     setupHandlers()
-    useAuthStore.setState({ user: { id: 1, email: 'admin@test.com', full_name: 'Admin', role: 'admin', organization_id: 1 }, token: 'token', isAuthenticated: true })
+    useAuthStore.setState({ user: { id: 1, email: 'admin@test.com', full_name: 'Admin', role: 'admin', organization_id: 1 }, isAuthenticated: true })
     render(<AssetsListPage />, { wrapper })
     await waitFor(() => expect(screen.getByText('New Asset')).toBeInTheDocument())
   })
@@ -98,7 +98,7 @@ describe('AssetsListPage', () => {
       }),
       http.get('/api/v1/locations', () => HttpResponse.json({ locations: [], meta: { request_id: 'test', timestamp: '' } })),
     )
-    useAuthStore.setState({ user: { id: 1, email: 'test@test.com', full_name: 'Test', role: 'admin', organization_id: 1 }, token: 'token', isAuthenticated: true })
+    useAuthStore.setState({ user: { id: 1, email: 'test@test.com', full_name: 'Test', role: 'admin', organization_id: 1 }, isAuthenticated: true })
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
     render(
       <QueryClientProvider client={qc}>

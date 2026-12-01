@@ -16,9 +16,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'robots.txt', 'apple-touch-icon.png'],
       manifest: {
-        name: 'FixFlow CMMS',
-        short_name: 'FixFlow',
-        description: 'Computerized Maintenance Management System',
+        name: 'Nathara UAMS',
+        short_name: 'Nathara UAMS',
+        description: 'Nathara University Asset Management System',
         theme_color: '#2563eb',
         background_color: '#ffffff',
         display: 'standalone',

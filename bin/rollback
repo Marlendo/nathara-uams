@@ -14,7 +14,7 @@ die() { echo "bin/rollback: $*" >&2; exit 1; }
 pulled_images() {
   [ "${FIXFLOW_BUILD:-}" != yes ] || return 1
   tag=$(git describe --exact-match --tags 2>/dev/null) && [ "$tag" = "v$(cat VERSION)" ] || return 1
-  grep -q 'image: .*/fixflow-api:' "${COMPOSE_FILE:-docker-compose.prod.yml}" || return 1
+  grep -q 'image: .*/nathara-uams-api:' "${COMPOSE_FILE:-docker-compose.prod.yml}" || return 1
   echo "Getting the published images for $tag ..."
   $PROD pull api web && return 0
   echo "Could not get them (no network, or this release has no published images). Building them here instead." >&2

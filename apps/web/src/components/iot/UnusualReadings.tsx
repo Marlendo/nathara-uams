@@ -49,7 +49,7 @@ function Row({ anomaly, canAnswer }: { anomaly: SensorAnomaly; canAnswer: boolea
 }
 
 /**
- * Readings far outside what that sensor usually reads, found by FixFlow from the sensor's own history (no limit set by anyone).
+ * Readings far outside what that sensor usually reads, found by Nathara UAMS from the sensor's own history (no limit set by anyone).
  * Shown only while AI is on and the administrator has not switched this off.
  */
 export function UnusualReadings() {

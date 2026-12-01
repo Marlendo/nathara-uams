@@ -58,7 +58,6 @@ describe('WorkOrdersListPage', () => {
   beforeEach(() => {
     useAuthStore.setState({
       user: { id: 1, email: '', full_name: 'Admin', role: 'admin', organization_id: 1 },
-      token: 'token',
       isAuthenticated: true,
     })
   })
@@ -101,7 +100,7 @@ describe('WorkOrdersListPage', () => {
 
   it('does not show the Needs Approval tab to a technician', async () => {
     setupHandlers()
-    useAuthStore.setState({ user: { id: 3, email: '', full_name: 'Tia Tech', role: 'technician', organization_id: 1 }, token: 'token', isAuthenticated: true })
+    useAuthStore.setState({ user: { id: 3, email: '', full_name: 'Tia Tech', role: 'technician', organization_id: 1 }, isAuthenticated: true })
     render(<WorkOrdersListPage />, { wrapper })
 
     await screen.findByRole('tab', { name: /my work orders/i })

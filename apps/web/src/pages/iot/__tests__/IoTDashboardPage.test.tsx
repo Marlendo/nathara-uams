@@ -21,7 +21,7 @@ const mockDashboard = {
 
 describe('IoTDashboardPage', () => {
   beforeEach(() => {
-    useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Admin', role: 'admin', organization_id: 1, created_at: '' }, token: 'tok', isAuthenticated: true })
+    useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Admin', role: 'admin', organization_id: 1, created_at: '' }, isAuthenticated: true })
     server.use(
       http.get('/api/v1/reports/iot/dashboard', () => HttpResponse.json(mockDashboard)),
       http.get('/api/v1/iot_alerts', () => HttpResponse.json({ iot_alerts: [], meta: { request_id: 'test', timestamp: '' } })),

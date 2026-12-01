@@ -4,8 +4,8 @@ require "rails_helper"
 RSpec.describe "Dashboard figures", type: :request do
   let(:org)      { create(:organization) }
   let(:manager)  { create(:user, :manager, organization: org) }
-  let(:alice)    { create(:user, organization: org) }
-  let(:bob)      { create(:user, organization: org) }
+  let(:alice)    { create(:user, :admin, organization: org) }
+  let(:bob)      { create(:user, :admin, organization: org) }
   let(:customer) { create(:user, :requester, organization: org) }
   let(:pump)     { create(:asset, organization: org) }
   let(:now)      { Time.utc(2026, 10, 16, 12, 0) }

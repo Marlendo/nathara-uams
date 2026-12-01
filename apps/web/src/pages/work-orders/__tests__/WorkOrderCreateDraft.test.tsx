@@ -23,7 +23,7 @@ describe('the new work order page, with a draft from a few words', () => {
 
   beforeEach(() => {
     created = undefined
-    useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Tech', role: 'technician', organization_id: 1 } as never, token: 't', isAuthenticated: true })
+    useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Tech', role: 'technician', organization_id: 1 } as never, isAuthenticated: true })
     server.use(
       http.get('/api/v1/assets', () => HttpResponse.json({ assets: [], meta: {} })),
       http.get('/api/v1/assets/7', () => HttpResponse.json({ data: { id: 7, name: 'Coolant pump', asset_tag: 'P-003', status: 'operational' } })),

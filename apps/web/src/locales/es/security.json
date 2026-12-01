@@ -2,7 +2,7 @@
   "security": {
     "two_factor": {
       "qr_alt": "Código QR para tu aplicación de autenticación",
-      "codes_file": "Códigos de recuperación de FixFlow",
+      "codes_file": "Códigos de recuperación de Nathara UAMS",
       "codes_region": "Códigos de recuperación",
       "save_codes": "Guarda tus códigos de recuperación",
       "codes_help": "Si pierdes el teléfono, cada uno de estos te permite iniciar sesión una vez en lugar de usar un código de la aplicación. Solo se muestran ahora. Guárdalos en un lugar seguro, aparte del teléfono.",
@@ -23,7 +23,7 @@
       "required": "Tu empresa lo exige para todos, por lo que no se puede desactivar.",
       "set_up": "Configurar",
       "step_scan": "Abre tu aplicación de autenticación y añade una cuenta escaneando este código.",
-      "step_code": "Escribe el código de 6 dígitos que muestra la aplicación para FixFlow.",
+      "step_code": "Escribe el código de 6 dígitos que muestra la aplicación para Nathara UAMS.",
       "cannot_scan": "¿No puedes escanear? Escribe esta clave en la aplicación:",
       "app_code": "Código de la aplicación",
       "turn_on": "Activar",

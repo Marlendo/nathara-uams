@@ -4,36 +4,24 @@ Rails.application.routes.draw do
   # ActionCable
   mount ActionCable.server => "/cable"
 
-  devise_for :users,
-    path: "api/v1/auth",
-    skip: %i[passwords registrations], # forgot and reset password are Api::V1::Auth::PasswordsController, below; sign_up, below
-    path_names: { sign_in: "sign_in", sign_out: "sign_out", registration: "sign_up" },
-    controllers: {
-      sessions: "api/v1/auth/sessions",
-      registrations: "api/v1/auth/registrations"
-    }
-
-  # The second step of signing in for a person with two-factor sign-in on (the first, sign_in, answers with a challenge)
-  devise_scope :user do
-    # First-run setup only (it refuses once there is a company). Devise's other registration routes (edit or delete
-    # your own account by PUT, PATCH and DELETE) are not drawn: a person changes their details in My Profile, and an
-    # administrator removes people, with the safeguards that go with it.
-    post "api/v1/auth/sign_up", to: "api/v1/auth/registrations#create"
-
-    post "api/v1/auth/two_factor", to: "api/v1/auth/two_factor_sessions#create"
-
-    # The last step of signing in through OpenID Connect: the note the callback handed the browser, for a session
-    post "api/v1/auth/directory", to: "api/v1/auth/directory_sessions#create"
+  # ── SSO pusat Nathara (Model B final): satu-satunya jalan masuk user ──
+  # Devise/sessions/registrations/password/2FA/direktori DIMATIKAN TOTAL.
+  # GET sso/login -> redirect murni https://sso.nathara.ac.id/ (+ safeNext /app/*)
+  # POST sso/session -> validasi JWT handoff -> provision -> cookie sesi "uams-sso"
+  namespace :api do
+    namespace :v1 do
+      namespace :sso do
+        get "login", to: "sessions#login"
+        post "session", to: "sessions#create"
+        get "me", to: "sessions#me"
+        delete "logout", to: "sessions#destroy"
+      end
+    end
   end
 
   namespace :api do
     namespace :v1 do
       get "auth/me", to: "auth/profile#show"
-
-      # Signing in through the company directory: what the sign-in screen offers, and the OpenID Connect start and return
-      get "auth/directory",     to: "auth/directory#show"
-      get "auth/oidc/start",    to: "auth/directory#start"
-      get "auth/oidc/callback", to: "auth/directory#callback"
 
       # The public API: for the company's other programs, signed in with an API key (see docs/public-api.md)
       namespace :open do
@@ -57,19 +45,6 @@ Rails.application.routes.draw do
         post :redeliver, on: :collection, path: "deliveries/:id/redeliver"
       end
 
-      # How the company's directory is set up (administrators): read, change, remove, and try the settings
-      resource :directory_settings, only: %i[show update destroy], controller: "directory_settings" do
-        post :test
-      end
-
-      # Where the signed-in person is signed in, and ending one of those sessions
-      delete "sessions/all", to: "user_sessions#destroy_all"
-      resources :sessions, only: %i[index destroy], controller: "user_sessions"
-
-      # Forgot password (public): ask for a link, then use it to choose a new password
-      post  "auth/password", to: "auth/passwords#create"
-      match "auth/password", to: "auth/passwords#update", via: %i[put patch]
-
       # Company settings: anyone signed in can read them, only admins change them
       resource :organization_settings, only: %i[show update], controller: "organization_settings"
       resource :branding, only: %i[show update], controller: "branding"
@@ -84,7 +59,6 @@ Rails.application.routes.draw do
       post   "push_subscriptions/test", to: "push_subscriptions#test"
 
       # Example data to look around in, and the first things to do
-      resource :sample_data, only: %i[show create destroy], controller: "sample_data"
       get  "getting_started",         to: "getting_started#show"
       post "getting_started/dismiss", to: "getting_started#dismiss"
 
@@ -106,22 +80,14 @@ Rails.application.routes.draw do
         post :test
       end
 
-      # The signed-in user's own details and password
-      resource :profile, only: %i[show update], controller: "profile" do
-        patch :password
-      end
-      # Two-factor sign-in with an authenticator app: set it up, switch it off, get new recovery codes
-      resource :two_factor, path: "profile/two_factor", only: %i[show create destroy], controller: "two_factor" do
-        post :confirm
-        post :recovery_codes
-      end
+      # The signed-in user's own details (kredensial DIMATIKAN: via SSO pusat)
+      resource :profile, only: %i[show update], controller: "profile"
       get "health",  to: "health#show"
       get "system_health", to: "system_health#show"
       get "data_usage", to: "data_usage#show"
       get "backups", to: "backups#index"
       # `format: false`: the name ends in .sql.gz, which Rails would otherwise take for a format.
       get "backups/:name/download", to: "backups#download", format: false, constraints: { name: %r{[^/]+} }
-      get "setup/status", to: "setup#status"
 
       resources :locations do
         collection { get :tree }
@@ -272,9 +238,6 @@ Rails.application.routes.draw do
         end
         member do
           post  :resend_invitation
-          post  :reset_password
-          post  :reset_two_factor
-          post  :unlock
           patch :deactivate
           patch :reactivate
           patch :role

@@ -79,7 +79,7 @@ export function CustomFieldsPage() {
         <EmptyState
           icon={ListPlus}
           title={`No custom fields on ${tabName} yet`}
-          description="Add what you need to know that FixFlow does not ask: a cost centre, a hazard class, a shelf."
+          description="Add what you need to know that Nathara UAMS does not ask: a cost centre, a hazard class, a shelf."
           action={{ label: 'Add field', onClick: () => setEditing('new') }}
         />
       ) : (

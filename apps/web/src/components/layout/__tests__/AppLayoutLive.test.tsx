@@ -40,7 +40,7 @@ describe('live IoT alerts in the app layout', () => {
     created.channels.length = 0
     created.unsubscribed = 0
     server.use(http.get('/api/v1/localization_settings', () => HttpResponse.json({ localization: DEFAULT_LOCALE })))
-    useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Admin User', role: 'admin', organization_id: 1, created_at: '' }, token: 't', isAuthenticated: true })
+    useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Admin User', role: 'admin', organization_id: 1, created_at: '' }, isAuthenticated: true })
   })
 
   it('listens for alerts on any screen, not only the IoT ones', () => {

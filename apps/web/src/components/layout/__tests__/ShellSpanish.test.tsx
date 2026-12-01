@@ -20,7 +20,7 @@ const mount = (ui: React.ReactNode) => render(
 )
 
 beforeEach(() => {
-  useAuthStore.setState({ user: { id: 1, email: 'a@b.c', full_name: 'Ada Admin', role: 'admin', organization_id: 1 } as never, token: 't', isAuthenticated: true })
+  useAuthStore.setState({ user: { id: 1, email: 'a@b.c', full_name: 'Ada Admin', role: 'admin', organization_id: 1 } as never, isAuthenticated: true })
   useRealtimeStore.setState({ newAlerts: [], connected: false })
 })
 

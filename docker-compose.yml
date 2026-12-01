@@ -1,115 +1,73 @@
-# For DEVELOPMENT:  docker compose up --build   (a production install uses docker-compose.prod.yml, see the README)
+# DEVELOPMENT (local):  docker compose up --build
+# STAGING (= PROD-efektif UAMS): compose app SAJA — DB/cache reuse sentral.
+# DILARANG service db/postgres, redis, s3 per-app. Cluster sentral:
+#   staging-postgres-18 (postgres:18), staging-redis, network staging-shared.
 services:
   api:
     build:
       context: .
       args:
         BUNDLE_WITHOUT: ""
-    image: fixflow-api-dev
+    image: nathara-uams-api-dev
     command: bundle exec puma -C config/puma.rb
     ports:
       - "3000:3000"
     environment:
-      DATABASE_URL: postgresql://postgres:${DB_PASSWORD:-password}@db:5432/fixflow_${RAILS_ENV:-development}
-      REDIS_URL: redis://redis:6379/0
+      DATABASE_URL: ${DATABASE_URL:-postgres://uams_app@staging-postgres-18:5432/uams}
+      REDIS_URL: ${REDIS_URL:-redis://staging-redis:6379/1}
       RAILS_ENV: ${RAILS_ENV:-development}
-      # Development only: these defaults are public. A production install makes its own (docker-compose.prod.yml).
+      # Development only: contoh publik berlabel, DILARANG ke prod/staging.
       SECRET_KEY_BASE: ${SECRET_KEY_BASE:-development-only-secret-key-base-that-is-public-so-never-use-it-in-production-0123456789}
-      DEVISE_JWT_SECRET_KEY: ${DEVISE_JWT_SECRET_KEY:-development-only-jwt-key-that-is-public-so-never-use-it-in-production}
-      MINIO_ENDPOINT: http://s3:8333
-      MINIO_ACCESS_KEY_ID: ${MINIO_ACCESS_KEY_ID:-minioadmin}
-      MINIO_SECRET_ACCESS_KEY: ${MINIO_SECRET_ACCESS_KEY:-minioadmin}
-      MINIO_BUCKET: ${MINIO_BUCKET:-fixflow}
-    depends_on:
-      db:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      s3:
-        condition: service_healthy
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      SUPABASE_JWKS_URL: ${SUPABASE_JWKS_URL:-}
+      SUPABASE_JWT_ISS: ${SUPABASE_JWT_ISS:-}
+      SUPABASE_JWT_AUD: ${SUPABASE_JWT_AUD:-}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-}
+      UAMS_APP_SECRET: ${UAMS_APP_SECRET:-}
+      R2_ENDPOINT: ${R2_ENDPOINT:-}
+      R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:-}
+      R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}
+      R2_BUCKET: ${R2_BUCKET:-nathara-uams}
+      SEED_DB: "false"
+      FIXFLOW_UPDATE_CHECK: "false"
+      AI_ENABLED: "false"
+    networks:
+      - staging-shared
     volumes:
       - ./storage:/rails/storage
       - ./plugins:/app/plugins:ro
     restart: unless-stopped
 
   sidekiq:
-    image: fixflow-api-dev
+    image: nathara-uams-api-dev
     build:
       context: .
       args:
         BUNDLE_WITHOUT: ""
     command: bundle exec sidekiq -C config/sidekiq.yml
     environment:
-      DATABASE_URL: postgresql://postgres:${DB_PASSWORD:-password}@db:5432/fixflow_${RAILS_ENV:-development}
-      REDIS_URL: redis://redis:6379/0
+      DATABASE_URL: ${DATABASE_URL:-postgres://uams_app@staging-postgres-18:5432/uams}
+      REDIS_URL: ${REDIS_URL:-redis://staging-redis:6379/1}
       RAILS_ENV: ${RAILS_ENV:-development}
-      # Development only: these defaults are public. A production install makes its own (docker-compose.prod.yml).
       SECRET_KEY_BASE: ${SECRET_KEY_BASE:-development-only-secret-key-base-that-is-public-so-never-use-it-in-production-0123456789}
-      DEVISE_JWT_SECRET_KEY: ${DEVISE_JWT_SECRET_KEY:-development-only-jwt-key-that-is-public-so-never-use-it-in-production}
-      MINIO_ENDPOINT: http://s3:8333
-      MINIO_ACCESS_KEY_ID: ${MINIO_ACCESS_KEY_ID:-minioadmin}
-      MINIO_SECRET_ACCESS_KEY: ${MINIO_SECRET_ACCESS_KEY:-minioadmin}
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      SUPABASE_JWKS_URL: ${SUPABASE_JWKS_URL:-}
+      SUPABASE_JWT_ISS: ${SUPABASE_JWT_ISS:-}
+      SUPABASE_JWT_AUD: ${SUPABASE_JWT_AUD:-}
+      UAMS_APP_SECRET: ${UAMS_APP_SECRET:-}
+      R2_ENDPOINT: ${R2_ENDPOINT:-}
+      R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:-}
+      R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}
+      R2_BUCKET: ${R2_BUCKET:-nathara-uams}
+      SEED_DB: "false"
+      FIXFLOW_UPDATE_CHECK: "false"
+      AI_ENABLED: "false"
+    networks:
+      - staging-shared
     volumes:
       - ./plugins:/app/plugins:ro
-    depends_on:
-      db:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
     restart: unless-stopped
 
-  db:
-    image: postgres:16.15-alpine
-    environment:
-      POSTGRES_DB: fixflow_development
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-password}
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-    restart: unless-stopped
-
-  redis:
-    image: redis:7.4.11-alpine
-    command: redis-server --appendonly yes
-    volumes:
-      - redis_data:/data
-    ports:
-      - "6379:6379"
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-    restart: unless-stopped
-
-  # Uploaded files and database backups, on SeaweedFS, which speaks the S3 protocol (the MinIO image used before cannot
-  # be pulled any more). The MINIO_* names are kept: they work for any S3-compatible server.
-  s3:
-    image: chrislusf/seaweedfs:4.48
-    command: server -s3 -dir=/data
-    environment:
-      AWS_ACCESS_KEY_ID: ${MINIO_ACCESS_KEY_ID:-minioadmin}
-      AWS_SECRET_ACCESS_KEY: ${MINIO_SECRET_ACCESS_KEY:-minioadmin}
-    volumes:
-      - s3_data:/data
-    ports:
-      - "8333:8333"
-    healthcheck:
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8333/healthz"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 20s
-    restart: unless-stopped
-
-volumes:
-  postgres_data:
-  redis_data:
-  s3_data:
+networks:
+  staging-shared:
+    external: true

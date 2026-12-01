@@ -62,7 +62,7 @@ describe('public/push-sw.js', () => {
     worker.handlers.push(text.event)
     await text.done()
 
-    expect(worker.shown.map((n) => n.title)).toEqual(['FixFlow', 'FixFlow'])
+    expect(worker.shown.map((n) => n.title)).toEqual(['Nathara UAMS', 'Nathara UAMS'])
     expect(worker.shown[1].options.body).toBe('plain words')
     expect(worker.shown[0].options.data).toEqual({ url: '/' })
   })

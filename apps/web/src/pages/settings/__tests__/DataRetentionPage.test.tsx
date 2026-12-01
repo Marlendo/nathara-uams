@@ -70,7 +70,7 @@ function serveBackups(list: Partial<BackupList> = {}) {
 }
 
 function renderPage(role: Role = 'admin') {
-  useAuthStore.setState({ user: { id: 1, email: 'a@b.c', full_name: 'Ada', role, organization_id: 1 } as never, token: 't', isAuthenticated: true })
+  useAuthStore.setState({ user: { id: 1, email: 'a@b.c', full_name: 'Ada', role, organization_id: 1 } as never, isAuthenticated: true })
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(<QueryClientProvider client={client}><MemoryRouter><DataRetentionPage /></MemoryRouter></QueryClientProvider>)
 }

@@ -3,7 +3,7 @@
     "page": {
       "title": "Webhooks",
       "description": "Send a message to another system (n8n, Zapier, your own program) when something happens here.",
-      "note": "Each message is signed with a secret that only this webhook and the receiver know, so the receiver can check it came from FixFlow. The documentation page for the public API explains how to check the signature.",
+      "note": "Each message is signed with a secret that only this webhook and the receiver know, so the receiver can check it came from Nathara UAMS. The documentation page for the public API explains how to check the signature.",
       "load_failed": "The webhooks could not be loaded.",
       "try_again": "Try again",
       "add": "Add webhook",
@@ -13,7 +13,7 @@
     "status": {
       "active": "Active",
       "off_by_you": "Switched off",
-      "off_by_fixflow": "Switched off by FixFlow"
+      "off_by_fixflow": "Switched off by Nathara UAMS"
     },
     "row": {
       "address": "Address",
@@ -46,7 +46,7 @@
       "name": "Name",
       "name_help": "For you to recognise it, for example \"n8n production\".",
       "url": "Address to send to",
-      "url_help": "Where the messages are posted. Use https, or http for a receiver on your own network. FixFlow refuses addresses that point at the FixFlow server itself.",
+      "url_help": "Where the messages are posted. Use https, or http for a receiver on your own network. Nathara UAMS refuses addresses that point at the Nathara UAMS server itself.",
       "events": "Send a message when",
       "select_all": "Select all",
       "select_none": "Select none",
@@ -86,7 +86,7 @@
     },
     "example": {
       "title": "What a message looks like",
-      "intro": "Each message is a POST with a JSON body, and these headers: X-FixFlow-Event (what happened), X-FixFlow-Delivery (an id that is the same if the message is sent again, so you can ignore repeats) and X-FixFlow-Signature (t=time,v1=signature: the HMAC-SHA256 of the time, a full stop and the body, made with the secret). Any answer from 200 to 299 counts as received; anything else is tried again later.",
+      "intro": "Each message is a POST with a JSON body, and these headers: X-Nathara UAMS-Event (what happened), X-Nathara UAMS-Delivery (an id that is the same if the message is sent again, so you can ignore repeats) and X-Nathara UAMS-Signature (t=time,v1=signature: the HMAC-SHA256 of the time, a full stop and the body, made with the secret). Any answer from 200 to 299 counts as received; anything else is tried again later.",
       "body": "A message for \"Work is finished\":"
     },
     "toast": {

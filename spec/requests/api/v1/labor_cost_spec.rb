@@ -4,7 +4,7 @@ RSpec.describe "Labor cost", type: :request do
   let(:org)        { create(:organization) }
   let(:admin)      { create(:user, :admin, organization: org) }
   let(:manager)    { create(:user, :manager, organization: org) }
-  let(:technician) { create(:user, organization: org, hourly_rate: 45) }
+  let(:technician) { create(:user, :admin, organization: org, hourly_rate: 45) }
   let(:requester)  { create(:user, :requester, organization: org) }
   let(:work_order) { create(:work_order, :in_progress, organization: org, assignee: technician, completion_notes: nil) }
 

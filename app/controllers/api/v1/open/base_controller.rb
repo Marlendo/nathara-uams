@@ -58,7 +58,7 @@ details: e.record.errors.as_json)
         end
 
         def render_unauthorized
-          response.set_header("WWW-Authenticate", 'Bearer realm="FixFlow"')
+          response.set_header("WWW-Authenticate", 'Bearer realm="Nathara UAMS"')
           render_error("The API key is missing, wrong, revoked or expired", :unauthorized, code: "INVALID_API_KEY")
         end
 

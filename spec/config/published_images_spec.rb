@@ -10,21 +10,21 @@ RSpec.describe "Published images" do
 
   let(:version) { read("VERSION").strip }
 
-  %w[docker-compose.prod.yml docker-compose.lite.yml].each do |file|
+  %w[docker-compose.prod.yml].each do |file| # lite = ARSIP upstream, deployabaikan
     describe file do
       let(:services) { YAML.safe_load(read(file), aliases: true).fetch("services") }
 
       it "names the api and web images after the release, in a registry that can be changed, and never 'latest'" do
         %w[api web].each do |name|
-          repo = "${FIXFLOW_IMAGE_REPO:-ghcr.io/getfixflow}"
-          expect(services.dig(name, "image")).to eq("#{repo}/fixflow-#{name}:${FIXFLOW_VERSION:-#{version}}")
+          repo = "${UAMS_IMAGE_REPO:-nathara-uams}"
+          expect(services.dig(name, "image")).to eq("#{repo}/nathara-uams-#{name}:${UAMS_VERSION:-#{version}}")
           expect(services.dig(name, "build")).to be_present # still built from source when nothing is published
         end
         expect(read(file)).not_to match(/image:.*:latest/)
       end
 
       it "has the default version of the VERSION file, so a plain `docker compose` and bin/up name the same image" do
-        expect(read(file).scan(/\$\{FIXFLOW_VERSION:-([^}]*)\}/).flatten.uniq).to eq([version])
+        expect(read(file).scan(/\$\{UAMS_VERSION:-([^}]*)\}/).flatten.uniq).to eq([version])
       end
 
       it "runs the worker from the api's image, which it never pulls or builds itself" do
@@ -45,7 +45,7 @@ RSpec.describe "Published images" do
     it "is what `make prod` and the install script run, and pulls only when the folder is exactly a release" do
       expect(read("Makefile")).to match(%r{^prod:\n\t@\./bin/up$})
       expect(read("deploy/install.sh")).to include("if ! bin/up; then")
-      expect(read("bin/up")).to include("git describe --exact-match --tags", 'v$(cat VERSION)', "FIXFLOW_BUILD", "FIXFLOW_PULL")
+      expect(read("bin/up")).to include("git describe --exact-match --tags", 'v$(cat VERSION)', "UAMS_BUILD", "UAMS_PULL")
     end
   end
 
@@ -74,7 +74,7 @@ RSpec.describe "Published images" do
       expect(build.dig("with", "platforms")).to eq("linux/amd64,linux/arm64")
       expect(build.dig("with", "push")).to be(true)
       steps = job["steps"].map { |step| [step["run"], step.dig("with", "tags")] }.flatten.compact.join("\n")
-      expect(steps).to include("fixflow-$NAME:${TAG#v}")
+      expect(steps).to include("nathara-uams-$NAME:${TAG#v}")
       expect(steps).not_to include("latest")
     end
 

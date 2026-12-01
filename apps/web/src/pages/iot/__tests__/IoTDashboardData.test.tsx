@@ -41,7 +41,7 @@ function serve({ dash = () => HttpResponse.json(dashboard) as Response | Promise
 
 describe('IoT dashboard', () => {
   beforeEach(() => {
-    useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Admin', role: 'admin', organization_id: 1, created_at: '' }, token: 't', isAuthenticated: true })
+    useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Admin', role: 'admin', organization_id: 1, created_at: '' }, isAuthenticated: true })
     useRealtimeStore.setState({ connected: false, newAlerts: [] })
   })
 

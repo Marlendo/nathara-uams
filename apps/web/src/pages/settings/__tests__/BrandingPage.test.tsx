@@ -15,7 +15,7 @@ vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn(), info: vi.f
 const saved = { name: 'Acme', logo_url: null, favicon_url: null, primary_color: '#2563eb', login_headline: 'Sign in to FixFlow', login_subtitle: 'Enter your credentials to continue' }
 
 function signInAs(role: Role) {
-  useAuthStore.setState({ user: { id: 1, email: 'a@b.c', full_name: 'Ada', role, organization_id: 1 } as never, token: 't', isAuthenticated: true })
+  useAuthStore.setState({ user: { id: 1, email: 'a@b.c', full_name: 'Ada', role, organization_id: 1 } as never, isAuthenticated: true })
 }
 const serve = (branding: object = saved) => server.use(http.get('/api/v1/branding', () => HttpResponse.json({ branding })))
 

@@ -2,16 +2,16 @@
   "plugins": {
     "page": {
       "title": "Complementos",
-      "description": "Añada un informe o un canal de avisos a FixFlow sin cambiar FixFlow.",
+      "description": "Añada un informe o un canal de avisos a Nathara UAMS sin cambiar Nathara UAMS.",
       "note": "Un complemento es código que alguien puso en el servidor y se ejecuta con los permisos del servidor: active solo complementos de personas de confianza.",
       "load_failed": "No se pudieron cargar los complementos.",
       "try_again": "Reintentar",
       "empty_title": "No hay complementos instalados",
-      "empty_text": "Para añadir uno, ponga su carpeta en la carpeta plugins del servidor y reinicie FixFlow. La guía de complementos lo explica y trae dos ejemplos para copiar."
+      "empty_text": "Para añadir uno, ponga su carpeta en la carpeta plugins del servidor y reinicie Nathara UAMS. La guía de complementos lo explica y trae dos ejemplos para copiar."
     },
     "failed": {
       "title": "Algunos complementos no se cargaron",
-      "intro": "FixFlow siguió sin ellos. Corrija o quite la carpeta en el servidor y reinicie.",
+      "intro": "Nathara UAMS siguió sin ellos. Corrija o quite la carpeta en el servidor y reinicie.",
       "item": "Carpeta {{folder}}: {{message}}"
     },
     "card": {
@@ -39,7 +39,7 @@
       "testing": "Enviando…",
       "remove": "Quitar",
       "remove_aria": "Quitar los ajustes de {{name}}",
-      "remove_confirm": "¿Quitar los ajustes de {{name}}? FixFlow dejará de enviar mensajes por este canal y olvidará sus secretos.",
+      "remove_confirm": "¿Quitar los ajustes de {{name}}? Nathara UAMS dejará de enviar mensajes por este canal y olvidará sus secretos.",
       "secret_saved": "Guardado. Déjelo en blanco para conservarlo.",
       "secret_note": "Se guarda cifrado y no se vuelve a mostrar.",
       "needs": "Hace falta {{field}} para activar los mensajes.",

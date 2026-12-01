@@ -15,7 +15,7 @@ const empty = { host: '', port: 587, username: '', encryption: 'tls', from_name:
 const saved = { ...empty, host: 'smtp.acme.com', port: 465, username: 'mail@acme.com', encryption: 'ssl', from_name: 'Acme', from_address: 'mail@acme.com', password_set: true, configured: true, source: 'settings' }
 
 function signInAs(role: Role) {
-  useAuthStore.setState({ user: { id: 1, email: 'a@b.c', full_name: 'Ada', role, organization_id: 1 } as never, token: 't', isAuthenticated: true })
+  useAuthStore.setState({ user: { id: 1, email: 'a@b.c', full_name: 'Ada', role, organization_id: 1 } as never, isAuthenticated: true })
 }
 
 const serve = (status: object) => server.use(http.get('/api/v1/email_settings', () => HttpResponse.json({ smtp: status })))

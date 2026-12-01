@@ -75,7 +75,7 @@ export function Sidebar() {
               <Zap className="h-4 w-4 text-white" />
             </div>
             {!sidebarCollapsed && (
-              <span className="text-lg font-bold text-gray-900 dark:text-white">FixFlow</span>
+              <span className="text-lg font-bold text-gray-900 dark:text-white">Nathara UAMS</span>
             )}
           </div>
         )}

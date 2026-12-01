@@ -15,7 +15,7 @@ const meta = { request_id: 't', timestamp: '' }
 const key = (over: Record<string, unknown>) => ({ id: 1, name: 'Key', active: true, created_at: '2026-11-01T00:00:00Z', last_used_at: null, expires_at: null, ...over })
 
 function renderPage() {
-  useAuthStore.setState({ user: { id: 1, email: 'a@b.c', full_name: 'Ada', role: 'admin', organization_id: 1 } as never, token: 't', isAuthenticated: true })
+  useAuthStore.setState({ user: { id: 1, email: 'a@b.c', full_name: 'Ada', role: 'admin', organization_id: 1 } as never, isAuthenticated: true })
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <MemoryRouter initialEntries={['/settings/iot']}>

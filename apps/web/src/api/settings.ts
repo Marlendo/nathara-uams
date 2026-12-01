@@ -8,8 +8,6 @@ export const settingsApi = {
     /** `locale` is the person's own language; '' means none, so the company's applies. */
     update: (data: { full_name?: string; phone?: string; job_title?: string; department?: string; locale?: string }) =>
       apiClient.patch<{ user: User }>('/profile', { user: data }),
-    changePassword: (data: { current_password: string; password: string; password_confirmation: string }) =>
-      apiClient.patch('/profile/password', { user: data }),
   },
 
   sessions: {

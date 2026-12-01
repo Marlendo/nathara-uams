@@ -26,7 +26,7 @@ module Plugins
 
     # One message through one channel now (the Test button). Raises Plugins::Refused or Plugins::Unavailable.
     def test(organization, channel, state, person)
-      message = Message.new(event: "test", title: "FixFlow is connected", company: organization.name, link: EmailSetup.base_url,
+      message = Message.new(event: "test", title: "Nathara UAMS is connected", company: organization.name, link: EmailSetup.base_url,
                             body: "This is a test message from #{person.full_name}.")
       channel.deliver(message, state.settings_for(channel))
     end

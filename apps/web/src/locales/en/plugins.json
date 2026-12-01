@@ -2,16 +2,16 @@
   "plugins": {
     "page": {
       "title": "Plugins",
-      "description": "Add a report or a notification channel to FixFlow without changing FixFlow itself.",
+      "description": "Add a report or a notification channel to Nathara UAMS without changing Nathara UAMS itself.",
       "note": "A plugin is code that someone put on the server, and it runs with the server's rights: only switch on plugins from people you trust.",
       "load_failed": "The plugins could not be loaded.",
       "try_again": "Try again",
       "empty_title": "No plugins installed",
-      "empty_text": "To add one, put its folder in the plugins folder on the server and restart FixFlow. The plugins guide explains how, and has two samples to copy."
+      "empty_text": "To add one, put its folder in the plugins folder on the server and restart Nathara UAMS. The plugins guide explains how, and has two samples to copy."
     },
     "failed": {
       "title": "Some plugins did not load",
-      "intro": "FixFlow carried on without them. Fix or remove the folder on the server and restart.",
+      "intro": "Nathara UAMS carried on without them. Fix or remove the folder on the server and restart.",
       "item": "Folder {{folder}}: {{message}}"
     },
     "card": {
@@ -39,7 +39,7 @@
       "testing": "Sending…",
       "remove": "Remove",
       "remove_aria": "Remove the settings of {{name}}",
-      "remove_confirm": "Remove the settings of {{name}}? FixFlow will stop sending messages through it and forget its secrets.",
+      "remove_confirm": "Remove the settings of {{name}}? Nathara UAMS will stop sending messages through it and forget its secrets.",
       "secret_saved": "Saved. Leave blank to keep it.",
       "secret_note": "Kept encrypted and never shown again.",
       "needs": "{{field}} is needed to turn messages on.",

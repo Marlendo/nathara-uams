@@ -25,7 +25,7 @@ const meta = (n: number) => ({ current_page: 1, total_pages: 1, total_count: n, 
 function signInAs(role: Role, id = 1) {
   useAuthStore.setState({
     user: { id, email: 'a@b.c', full_name: 'Test', role, organization_id: 1 } as never,
-    token: 't', isAuthenticated: true,
+    isAuthenticated: true,
   })
 }
 

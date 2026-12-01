@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "An asset's sensor readings", type: :request do
   let(:org)   { create(:organization) }
-  let(:user)  { create(:user, organization: org) }
+  let(:user)  { create(:user, :admin, organization: org) }
   let(:asset) { create(:asset, organization: org) }
 
   it "names each reading's metric as the screens do (sensor_type) as well as by its own name" do

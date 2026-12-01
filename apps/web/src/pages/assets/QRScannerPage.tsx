@@ -141,7 +141,7 @@ export function QRScannerPage() {
     <div className="flex min-h-screen flex-col items-center bg-gray-900 text-white">
       {/* Header */}
       <div className="w-full flex items-center justify-center py-4">
-        <p className="text-lg font-bold tracking-wide">FixFlow</p>
+        <p className="text-lg font-bold tracking-wide">Nathara UAMS</p>
         <h1 className="sr-only">{t('assets.scanner.page_title')}</h1>
       </div>
 

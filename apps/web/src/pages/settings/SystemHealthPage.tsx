@@ -20,8 +20,8 @@ const STATUS: Record<HealthStatus, { label: string; icon: React.ElementType; cla
 
 const BANNER: Record<SystemHealth['status'], string> = {
   ok: 'Everything is working.',
-  warning: 'FixFlow is running, but something needs attention.',
-  error: 'Something that FixFlow needs is down.',
+  warning: 'Nathara UAMS is running, but something needs attention.',
+  error: 'Something that Nathara UAMS needs is down.',
 }
 
 function StatusBadge({ status }: { status: HealthStatus }) {
@@ -95,7 +95,7 @@ function UpdateCard({ update }: { update: SystemHealth['update'] }) {
         <span>
           Look for new releases on GitHub
           <span className="block text-xs text-gray-500 dark:text-gray-400">
-            When this is on, opening this page asks GitHub for the latest FixFlow release (at most twice a day). Nothing about
+            When this is on, opening this page asks GitHub for the latest Nathara UAMS release (at most twice a day). Nothing about
             your install is sent except the version, in the request&apos;s user agent.
             {update.locked && ' The server\'s environment has turned it off (FIXFLOW_UPDATE_CHECK=false).'}
           </span>
@@ -156,7 +156,7 @@ function HealthReport({ health }: { health: SystemHealth }) {
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <HealthCard title="FixFlow" status="ok" message={`Version ${app.version}, running in ${app.environment} mode.`}
+        <HealthCard title="Nathara UAMS" status="ok" message={`Version ${app.version}, running in ${app.environment} mode.`}
           facts={[['Up for', formatUptime(app.uptime_seconds)], ['Ruby', app.ruby], ['Rails', app.rails]]} />
 
         <HealthCard title="Database" status={database.status} message={database.message}

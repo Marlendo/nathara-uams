@@ -4,7 +4,7 @@ require "rails_helper"
 RSpec.describe "PM report figures", type: :request do
   let(:org)     { create(:organization) }
   let(:manager) { create(:user, :manager, organization: org) }
-  let(:alice)   { create(:user, organization: org, first_name: "Alice", last_name: "Silva") }
+  let(:alice)   { create(:user, :admin, organization: org, first_name: "Alice", last_name: "Silva") }
   let(:plant)   { create(:location, organization: org, name: "Plant 1") }
   let(:annex)   { create(:location, organization: org, name: "Annex") }
   let(:pump)    { create(:asset, organization: org, name: "Pump", location: plant) }

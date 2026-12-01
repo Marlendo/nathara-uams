@@ -14,10 +14,10 @@ const EMAIL_TEMPLATES = [
   { id: 'work_order_assigned', name: 'Work Order Assigned', subject: 'Work Order #{number} Assigned to You' },
   { id: 'work_order_completed', name: 'Work Order Completed', subject: 'Work Order #{number} Completed' },
   { id: 'pm_reminder', name: 'PM Reminder', subject: 'Preventive Maintenance Due: {title}' },
-  { id: 'invitation', name: 'User Invitation', subject: 'You have been invited to FixFlow' },
-  { id: 'password_reset', name: 'Password Reset', subject: 'Reset your FixFlow password' },
-  { id: 'daily_digest', name: 'Daily Digest', subject: 'FixFlow Daily Summary - {date}' },
-  { id: 'weekly_report', name: 'Weekly Report', subject: 'FixFlow Weekly Report - Week {week}' },
+  { id: 'invitation', name: 'User Invitation', subject: 'You have been invited to Nathara UAMS' },
+  { id: 'password_reset', name: 'Password Reset', subject: 'Reset your Nathara UAMS password' },
+  { id: 'daily_digest', name: 'Daily Digest', subject: 'Nathara UAMS Daily Summary - {date}' },
+  { id: 'weekly_report', name: 'Weekly Report', subject: 'Nathara UAMS Weekly Report - Week {week}' },
 ]
 
 /** Settings that usually work for the common providers. The person still adds their own username and password. */
@@ -84,17 +84,17 @@ function EmailForm({ status }: { status: EmailStatus }) {
 <head><title>Email Preview</title></head>
 <body style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
   <div style="background: #2563eb; padding: 20px; border-radius: 8px 8px 0 0;">
-    <h1 style="color: white; margin: 0; font-size: 20px;">FixFlow</h1>
+    <h1 style="color: white; margin: 0; font-size: 20px;">Nathara UAMS</h1>
   </div>
   <div style="background: #f9fafb; padding: 24px; border: 1px solid #e5e7eb; border-top: none; border-radius: 0 0 8px 8px;">
     <h2 style="font-size: 18px; color: #111827;">${EMAIL_TEMPLATES.find((t) => t.id === selectedTemplate)?.name}</h2>
     <p style="color: #6b7280;">This is a preview of the <strong>${EMAIL_TEMPLATES.find((t) => t.id === selectedTemplate)?.name}</strong> email template.</p>
     <p style="color: #6b7280;">Dynamic content like work order numbers, due dates, and user names will be filled in when the email is sent.</p>
     <div style="margin-top: 20px;">
-      <a href="#" style="background: #2563eb; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; display: inline-block;">View in FixFlow</a>
+      <a href="#" style="background: #2563eb; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; display: inline-block;">View in Nathara UAMS</a>
     </div>
   </div>
-  <p style="color: #9ca3af; font-size: 12px; margin-top: 16px;">You're receiving this email from FixFlow CMMS. Manage your preferences in Settings.</p>
+  <p style="color: #9ca3af; font-size: 12px; margin-top: 16px;">You're receiving this email from Nathara UAMS CMMS. Manage your preferences in Settings.</p>
 </body>
 </html>` : null
 
@@ -103,7 +103,7 @@ function EmailForm({ status }: { status: EmailStatus }) {
 
   return (
     <div className="space-y-6 max-w-2xl">
-      <PageHeader title="Email Settings" description="The mail server FixFlow sends email through" />
+      <PageHeader title="Email Settings" description="The mail server Nathara UAMS sends email through" />
 
       {/* Status Banner */}
       <div className={`flex items-center gap-3 rounded-lg p-3 border ${
@@ -246,7 +246,7 @@ function EmailForm({ status }: { status: EmailStatus }) {
       <Card>
         <CardContent className="p-5 space-y-3">
           <h2 className="font-semibold text-gray-900 dark:text-gray-100">Email Templates</h2>
-          <p className="text-sm text-gray-500 dark:text-gray-400">Preview the email templates sent by FixFlow.</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">Preview the email templates sent by Nathara UAMS.</p>
 
           <div>
             <select
@@ -304,7 +304,7 @@ export function EmailSettingsPage() {
   if (isLoading) {
     return (
       <div className="space-y-6 max-w-2xl">
-        <PageHeader title="Email Settings" description="The mail server FixFlow sends email through" />
+        <PageHeader title="Email Settings" description="The mail server Nathara UAMS sends email through" />
         <Card><CardContent className="p-6 space-y-3">
           {[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-9 w-full" />)}
         </CardContent></Card>
@@ -315,7 +315,7 @@ export function EmailSettingsPage() {
   if (isError || !status) {
     return (
       <div className="space-y-6 max-w-2xl">
-        <PageHeader title="Email Settings" description="The mail server FixFlow sends email through" />
+        <PageHeader title="Email Settings" description="The mail server Nathara UAMS sends email through" />
         <Card>
           <CardContent className="p-8 text-center space-y-3">
             <p className="text-sm text-gray-700 dark:text-gray-300">The email settings could not be loaded.</p>

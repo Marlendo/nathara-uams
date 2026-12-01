@@ -14,7 +14,7 @@ export const handlers = [
     return HttpResponse.json({
       branding: {
         name: 'Demo Co', logo_url: null, favicon_url: null, primary_color: '#2563eb',
-        login_headline: 'Sign in to FixFlow', login_subtitle: 'Enter your credentials to continue',
+        login_headline: 'Sign in to Nathara UAMS', login_subtitle: 'Enter your credentials to continue',
       },
     })
   }),

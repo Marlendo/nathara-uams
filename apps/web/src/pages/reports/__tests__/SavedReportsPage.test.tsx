@@ -56,7 +56,7 @@ function renderPage() {
 
 beforeEach(() => {
   vi.clearAllMocks()
-  useAuthStore.setState({ user: { id: 2, email: 'm@x.y', full_name: 'Mia Manager', role: 'manager', organization_id: 1 } as never, token: 't', isAuthenticated: true })
+  useAuthStore.setState({ user: { id: 2, email: 'm@x.y', full_name: 'Mia Manager', role: 'manager', organization_id: 1 } as never, isAuthenticated: true })
   useReportStore.getState().resetFilters()
   serve([weekly, failing, boss])
 })

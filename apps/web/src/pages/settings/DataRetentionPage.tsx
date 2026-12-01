@@ -130,7 +130,7 @@ export function DataRetentionPage() {
             </tbody>
           </table>
           <p className="text-xs text-gray-500 dark:text-gray-400">
-            These are the sizes in the database and the file storage as they are now. FixFlow does not know how big your disk is.
+            These are the sizes in the database and the file storage as they are now. Nathara UAMS does not know how big your disk is.
           </p>
         </CardContent>
       </Card>

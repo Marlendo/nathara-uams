@@ -6,12 +6,8 @@ import { PageLoader } from '@/components/shared/PageLoader'
 
 // Eagerly-loaded pages (above-the-fold / entry points)
 import { LoginPage } from '@/pages/auth/LoginPage'
-import { DirectoryCallbackPage } from '@/pages/auth/DirectoryCallbackPage'
-import { SetupPage } from '@/pages/auth/SetupPage'
-import { TwoFactorSetupPage } from '@/pages/auth/TwoFactorSetupPage'
 import { AcceptInvitePage } from '@/pages/auth/AcceptInvitePage'
-import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage'
-import { ResetPasswordPage } from '@/pages/auth/ResetPasswordPage'
+import { ForbiddenPage } from '@/pages/ForbiddenPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 
 // Lazy-loaded main pages
@@ -70,7 +66,6 @@ const ImportExportPage = lazy(() => import('@/pages/settings/ImportExportPage').
 const AdvancedSettingsPage = lazy(() => import('@/pages/settings/AdvancedSettingsPage').then(m => ({ default: m.AdvancedSettingsPage })))
 const SystemHealthPage = lazy(() => import('@/pages/settings/SystemHealthPage').then(m => ({ default: m.SystemHealthPage })))
 const CustomFieldsPage = lazy(() => import('@/pages/settings/CustomFieldsPage').then(m => ({ default: m.CustomFieldsPage })))
-const DirectorySettingsPage = lazy(() => import('@/pages/settings/DirectorySettingsPage').then(m => ({ default: m.DirectorySettingsPage })))
 const PluginsPage = lazy(() => import('@/pages/settings/PluginsPage').then(m => ({ default: m.PluginsPage })))
 const PluginReportPage = lazy(() => import('@/pages/reports/PluginReportPage').then(m => ({ default: m.PluginReportPage })))
 const WebhooksPage = lazy(() => import('@/pages/settings/WebhooksPage').then(m => ({ default: m.WebhooksPage })))
@@ -84,20 +79,14 @@ function Lazy({ children }: { children: React.ReactNode }) {
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
-  { path: '/login/directory', element: <DirectoryCallbackPage /> },
-  { path: '/setup', element: <SetupPage /> },
   { path: '/accept-invite', element: <AcceptInvitePage /> },
-  { path: '/forgot-password', element: <ForgotPasswordPage /> },
-  { path: '/reset-password', element: <ResetPasswordPage /> },
-  { path: '/register', element: <Navigate to="/setup" replace /> },
+  { path: '/403', element: <ForbiddenPage /> },
   // Public, no account: report a problem (the QR label's link) and follow it
   { path: '/request', element: <Lazy><WorkRequestPortalPage /></Lazy> },
   { path: '/request/:token', element: <Lazy><WorkRequestStatusPage /></Lazy> },
   {
     element: <ProtectedRoute />,
     children: [
-      // For a person whose company requires two-factor sign-in and who has not set it up: no layout, nothing else to load
-      { path: '/two-factor-setup', element: <TwoFactorSetupPage /> },
       {
         element: <AppLayout />,
         children: [
@@ -187,7 +176,6 @@ export const router = createBrowserRouter([
                       { path: 'chat', element: <Lazy><ChatSettingsPage /></Lazy> },
                       { path: 'webhooks', element: <Lazy><WebhooksPage /></Lazy> },
                       { path: 'plugins', element: <Lazy><PluginsPage /></Lazy> },
-                      { path: 'directory', element: <Lazy><DirectorySettingsPage /></Lazy> },
                     ],
                   },
                 ],

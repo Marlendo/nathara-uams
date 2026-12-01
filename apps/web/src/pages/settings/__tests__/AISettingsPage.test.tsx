@@ -30,7 +30,7 @@ const local = (over: Record<string, unknown> = {}) =>
   })
 
 function renderPage(role = 'admin') {
-  useAuthStore.setState({ user: { id: 1, email: 'a@b.c', full_name: 'Ada', role, organization_id: 1 } as never, token: 't', isAuthenticated: true })
+  useAuthStore.setState({ user: { id: 1, email: 'a@b.c', full_name: 'Ada', role, organization_id: 1 } as never, isAuthenticated: true })
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <AISettingsPage />
@@ -177,7 +177,7 @@ describe('AISettingsPage', () => {
     serve(off())
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
     client.setQueryData(AI_CONFIG_KEY, { enabled: false, model: 'x', provider: 'none', source: null })
-    useAuthStore.setState({ user: { id: 1, email: 'a@b.c', full_name: 'Ada', role: 'admin', organization_id: 1 } as never, token: 't', isAuthenticated: true })
+    useAuthStore.setState({ user: { id: 1, email: 'a@b.c', full_name: 'Ada', role: 'admin', organization_id: 1 } as never, isAuthenticated: true })
     render(
       <QueryClientProvider client={client}>
         <AISettingsPage />

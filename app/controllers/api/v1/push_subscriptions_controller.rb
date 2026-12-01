@@ -33,7 +33,7 @@ module Api
 
       # POST /api/v1/push_subscriptions/test: a message to every browser this person has on, and what happened.
       def test
-        message = PushNotifier::Message.new(title: "FixFlow notifications are on",
+        message = PushNotifier::Message.new(title: "Nathara UAMS notifications are on",
                                             body: "This is a test. You will see messages like it here.",
                                             url: "/settings/notifications", tag: "test")
         result = PushNotifier.new.deliver(current_user, message)

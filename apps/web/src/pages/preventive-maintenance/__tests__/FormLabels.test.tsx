@@ -30,7 +30,7 @@ function wrapper({ children }: { children: React.ReactNode }) {
 }
 
 beforeEach(() => {
-  useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Admin', role: 'admin', organization_id: 1 }, token: 'tok', isAuthenticated: true })
+  useAuthStore.setState({ user: { id: 1, email: '', full_name: 'Admin', role: 'admin', organization_id: 1 }, isAuthenticated: true })
   server.use(
     http.get('/api/v1/preventive_maintenances', () => HttpResponse.json({ pm_schedules: [pm], meta })),
     http.get('/api/v1/preventive_maintenances/5', () => HttpResponse.json({ data: pm, executions: [], meta })),

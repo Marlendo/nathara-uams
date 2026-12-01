@@ -2,12 +2,12 @@
   "apiKeys": {
     "modal": {
       "title": "Crear clave de API",
-      "description": "Las claves de API permiten que otros programas y dispositivos usen FixFlow: enviarle lecturas de sensores, leer tus órdenes de trabajo y activos, o modificarlos."
+      "description": "Las claves de API permiten que otros programas y dispositivos usen Nathara UAMS: enviarle lecturas de sensores, leer tus órdenes de trabajo y activos, o modificarlos."
     },
     "scopes": {
       "title": "Qué puede hacer esta clave",
       "iot": "Enviar lecturas de sensores",
-      "iot_hint": "Para pasarelas y sensores que envían lecturas a FixFlow.",
+      "iot_hint": "Para pasarelas y sensores que envían lecturas a Nathara UAMS.",
       "read": "Leer órdenes de trabajo, activos, ubicaciones y repuestos",
       "read_hint": "Para paneles y otros programas que solo consultan. Usan la API pública.",
       "write": "También crear y modificar órdenes de trabajo y activos",
@@ -33,9 +33,9 @@
     },
     "webhooks": {
       "title": "Los webhooks tienen su propia página",
-      "body": "Los webhooks son mensajes que FixFlow envía a otros sistemas cuando algo ocurre, por ejemplo cuando se completa una orden de trabajo. Se configuran en Ajustes, Webhooks.",
+      "body": "Los webhooks son mensajes que Nathara UAMS envía a otros sistemas cuando algo ocurre, por ejemplo cuando se completa una orden de trabajo. Se configuran en Ajustes, Webhooks.",
       "open": "Abrir Webhooks",
-      "keys_note": "Los programas que leen o modifican datos de FixFlow, como n8n o Zapier al llamarlo, usan claves de API con el ámbito de lectura o escritura. Crea una en la pestaña Claves de API."
+      "keys_note": "Los programas que leen o modifican datos de Nathara UAMS, como n8n o Zapier al llamarlo, usan claves de API con el ámbito de lectura o escritura. Crea una en la pestaña Claves de API."
     }
   }
 }

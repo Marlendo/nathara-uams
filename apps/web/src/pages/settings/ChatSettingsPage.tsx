@@ -12,7 +12,7 @@ import { formatDateTime } from '@/lib/localeFormat'
 
 const KINDS: { value: ChatKind; label: string; where: string }[] = [
   { value: 'slack', label: 'Slack (also Mattermost and Rocket.Chat)', where: 'In Slack: create an app with Incoming Webhooks, add it to the channel, and copy the Webhook URL. Mattermost and Rocket.Chat have Incoming Webhooks under Integrations and take the same message.' },
-  { value: 'teams', label: 'Microsoft Teams', where: 'In Teams: open the channel, choose Workflows, "Post to a channel when a webhook request is received", and copy the address it gives you. FixFlow has not yet been tried against a real Teams: if it refuses messages, the reason is shown here.' },
+  { value: 'teams', label: 'Microsoft Teams', where: 'In Teams: open the channel, choose Workflows, "Post to a channel when a webhook request is received", and copy the address it gives you. Nathara UAMS has not yet been tried against a real Teams: if it refuses messages, the reason is shown here.' },
 ]
 
 type TestResult = { ok: boolean; message: string }
@@ -48,7 +48,7 @@ function ChatForm({ status }: { status: ChatSettings }) {
     )
 
   const forget = () => {
-    if (!confirm('Remove the chat settings? FixFlow will stop posting to the channel and forget the webhook address.')) return
+    if (!confirm('Remove the chat settings? Nathara UAMS will stop posting to the channel and forget the webhook address.')) return
     remove.mutate(undefined, { onSuccess: () => setForm({ kind: 'slack', enabled: false, events: status.available_events.map((e) => e.key), url: '' }) })
   }
 

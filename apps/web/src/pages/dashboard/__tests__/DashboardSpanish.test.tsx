@@ -11,7 +11,7 @@ import { DashboardPage } from '../DashboardPage'
 import type { Role } from '@/types'
 
 function renderAs(role: Role, answer: unknown) {
-  useAuthStore.setState({ user: { id: 1, email: 'a@b.c', full_name: 'Ada Lovelace', role, organization_id: 1 } as never, token: 't', isAuthenticated: true })
+  useAuthStore.setState({ user: { id: 1, email: 'a@b.c', full_name: 'Ada Lovelace', role, organization_id: 1 } as never, isAuthenticated: true })
   server.use(
     http.get('/api/v1/dashboard', () => HttpResponse.json(answer as Record<string, unknown>)),
     http.get('/api/v1/getting_started', () => HttpResponse.json({ steps: [], dismissed: true })),

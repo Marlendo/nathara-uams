@@ -1,8 +1,11 @@
 module Api
   module V1
-    # Public endpoints: the emailed token is the credential.
+    # Undangan TANPA password (ADAPT SSO): token emailed menautkan klaim/akun
+    # SSO (anchor supabase_sub/email), sekali-pakai, TTL 7 hari. Penerima
+    # menekan link -> accept menandai undangan diterima -> login via SSO pusat
+    # (provision/linking otomatis di Sso::Provisioner via email).
     class InvitationsController < Api::V1::BaseController
-      skip_before_action :authenticate_user!
+      skip_before_action :authenticate_sso!
       skip_before_action :set_current_context
       before_action :set_invited_user
 
@@ -17,13 +20,10 @@ module Api
         }
       end
 
-      # POST /api/v1/invitations/:token/accept
+      # POST /api/v1/invitations/:token/accept — TANPA password.
       def accept
-        @user.accept_invitation!(
-          password:              params.dig(:user, :password).to_s,
-          password_confirmation: params.dig(:user, :password_confirmation).to_s
-        )
-        render json: { message: "Password set. You can now sign in." }
+        @user.accept_invitation_sso!
+        render json: { message: "Undangan diterima. Masuk via SSO Nathara untuk mulai." }
       rescue ActiveRecord::RecordInvalid => e
         render json: { errors: e.record.errors.full_messages }, status: :unprocessable_entity
       end

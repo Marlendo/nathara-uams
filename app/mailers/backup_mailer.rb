@@ -1,5 +1,5 @@
 class BackupMailer < ApplicationMailer
-  default from: ENV.fetch("MAILER_FROM", "noreply@fixflow.dev")
+  default from: ENV.fetch("MAILER_FROM", "noreply@uams.nathara.ac.id")
 
   # To each administrator when the nightly backup has failed on every try. Not a choice on the notification
   # screen: like an invitation or a password reset, it is sent whatever the person chose.

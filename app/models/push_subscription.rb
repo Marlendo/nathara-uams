@@ -12,8 +12,11 @@ class PushSubscription < ApplicationRecord
   validate :keys_are_the_right_size
   validate :user_has_room, on: :create
 
-  # What a browser says about itself comes from outside: cut to size and made safe to store.
-  def self.clean_agent(text) = UserSession.clean_agent(text)
+  # What a browser says about itself comes from outside: cut to size and made safe to store
+  # (the database refuses invalid text and null bytes).
+  def self.clean_agent(text)
+    text.to_s.dup.force_encoding(Encoding::UTF_8).scrub("").delete("\u0000").first(255).presence
+  end
 
   def device = DeviceName.for(user_agent)
 

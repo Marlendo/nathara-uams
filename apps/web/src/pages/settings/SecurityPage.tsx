@@ -2,25 +2,20 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Card, CardContent } from '@/components/ui/Card'
-import { TwoFactorCard } from '@/components/security/TwoFactorCard'
-import { useAuthStore } from '@/stores/authStore'
 
+// Kredensial (password/2FA lokal) DIMATIKAN total: akun dikelola via SSO pusat
+// Nathara. Halaman ini hanya menjelaskan sesi + mengarah ke profil.
 export function SecurityPage() {
   const { t } = useTranslation()
-  const { user } = useAuthStore()
   return (
     <div className="max-w-2xl space-y-6">
       <PageHeader title={t('settings.security.title')} description={t('settings.security.description')} />
 
-      {user?.identity_provider ? (
-        <Card>
-          <CardContent className="p-5">
-            <p className="text-sm text-gray-600 dark:text-gray-400">{t('settings.directory_user.password_kept')}</p>
-          </CardContent>
-        </Card>
-      ) : (
-        <TwoFactorCard />
-      )}
+      <Card>
+        <CardContent className="p-5">
+          <p className="text-sm text-gray-600 dark:text-gray-400">{t('settings.security.sso_managed')}</p>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardContent className="flex items-center justify-between gap-4 p-5">

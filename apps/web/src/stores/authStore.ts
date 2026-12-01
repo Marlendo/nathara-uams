@@ -5,29 +5,27 @@ import type { User } from '@/types'
 
 interface AuthState {
   user: User | null
-  token: string | null
   isAuthenticated: boolean
-  setAuth: (user: User, token: string) => void
+  setAuth: (user: User) => void
   clearAuth: () => void
   updateUser: (user: Partial<User>) => void
 }
 
+// Sesi = cookie httpOnly "uams-sso" (JS tidak baca). Store ini hanya cache
+// profil untuk guard tampilan; BUKAN token. Kebenaran = /sso/me per request.
 export const useAuthStore = create<AuthState>()(
   persist(
     (set, get) => ({
       user: null,
-      token: null,
       isAuthenticated: false,
 
-      setAuth: (user, token) => {
-        localStorage.setItem('auth_token', token)
-        set({ user, token, isAuthenticated: true })
+      setAuth: (user) => {
+        set({ user, isAuthenticated: true })
       },
 
       clearAuth: () => {
-        localStorage.removeItem('auth_token')
         clearApiCache()
-        set({ user: null, token: null, isAuthenticated: false })
+        set({ user: null, isAuthenticated: false })
       },
 
       updateUser: (partial) => {
@@ -36,8 +34,8 @@ export const useAuthStore = create<AuthState>()(
       },
     }),
     {
-      name: 'fixflow-auth',
-      partialize: (state) => ({ user: state.user, token: state.token, isAuthenticated: state.isAuthenticated }),
+      name: 'nathara-uams-auth',
+      partialize: (state) => ({ user: state.user, isAuthenticated: state.isAuthenticated }),
     },
   ),
 )

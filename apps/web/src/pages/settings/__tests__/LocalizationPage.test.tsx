@@ -15,7 +15,7 @@ vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn(), info: vi.f
 const saved = { ...DEFAULT_LOCALE }
 
 function signInAs(role: Role) {
-  useAuthStore.setState({ user: { id: 1, email: 'a@b.c', full_name: 'Ada', role, organization_id: 1 } as never, token: 't', isAuthenticated: true })
+  useAuthStore.setState({ user: { id: 1, email: 'a@b.c', full_name: 'Ada', role, organization_id: 1 } as never, isAuthenticated: true })
 }
 const serve = (settings: object = saved) => server.use(http.get('/api/v1/localization_settings', () => HttpResponse.json({ localization: settings })))
 

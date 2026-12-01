@@ -23,12 +23,11 @@ export function useAssistChat(workOrderId: number) {
       abortRef.current = controller
 
       try {
-        const token = localStorage.getItem('auth_token')
         const res = await fetch(`${API_BASE}/ai/assist`, {
           method: 'POST',
+          credentials: 'include', // cookie sesi httpOnly "uams-sso" (tanpa token di JS)
           headers: {
             'Content-Type': 'application/json',
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
           },
           body: JSON.stringify({ work_order_id: workOrderId, message: question, conversation_history: history }),
           signal: controller.signal,

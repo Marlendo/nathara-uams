@@ -43,7 +43,7 @@
   },
   "mqtt": {
     "status": "ok",
-    "message": "FixFlow is connected to the MQTT broker.",
+    "message": "Nathara UAMS is connected to the MQTT broker.",
     "configured": true,
     "broker": "mqtt.acme.test:1883",
     "reachable": true,

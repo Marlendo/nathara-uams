@@ -3,7 +3,7 @@
     "page": {
       "title": "Webhooks",
       "description": "Envía un mensaje a otro sistema (n8n, Zapier, un programa propio) cuando ocurre algo aquí.",
-      "note": "Cada mensaje se firma con un secreto que solo conocen este webhook y quien lo recibe, para que el receptor pueda comprobar que viene de FixFlow. La página de documentación de la API pública explica cómo comprobar la firma.",
+      "note": "Cada mensaje se firma con un secreto que solo conocen este webhook y quien lo recibe, para que el receptor pueda comprobar que viene de Nathara UAMS. La página de documentación de la API pública explica cómo comprobar la firma.",
       "load_failed": "No se pudieron cargar los webhooks.",
       "try_again": "Intentar de nuevo",
       "add": "Añadir webhook",
@@ -13,7 +13,7 @@
     "status": {
       "active": "Activo",
       "off_by_you": "Desactivado",
-      "off_by_fixflow": "Desactivado por FixFlow"
+      "off_by_fixflow": "Desactivado por Nathara UAMS"
     },
     "row": {
       "address": "Dirección",
@@ -46,7 +46,7 @@
       "name": "Nombre",
       "name_help": "Para que lo reconozcas, por ejemplo \"n8n producción\".",
       "url": "Dirección a la que enviar",
-      "url_help": "Donde se envían los mensajes. Usa https, o http para un receptor en tu propia red. FixFlow rechaza las direcciones que apuntan al propio servidor de FixFlow.",
+      "url_help": "Donde se envían los mensajes. Usa https, o http para un receptor en tu propia red. Nathara UAMS rechaza las direcciones que apuntan al propio servidor de Nathara UAMS.",
       "events": "Enviar un mensaje cuando",
       "select_all": "Marcar todo",
       "select_none": "Desmarcar todo",
@@ -86,7 +86,7 @@
     },
     "example": {
       "title": "Cómo es un mensaje",
-      "intro": "Cada mensaje es un POST con un cuerpo JSON y estas cabeceras: X-FixFlow-Event (qué ocurrió), X-FixFlow-Delivery (un identificador que es el mismo si el mensaje se envía de nuevo, para que puedas ignorar repeticiones) y X-FixFlow-Signature (t=hora,v1=firma: el HMAC-SHA256 de la hora, un punto y el cuerpo, hecho con el secreto). Cualquier respuesta de 200 a 299 cuenta como recibida; cualquier otra se reintenta más tarde.",
+      "intro": "Cada mensaje es un POST con un cuerpo JSON y estas cabeceras: X-Nathara UAMS-Event (qué ocurrió), X-Nathara UAMS-Delivery (un identificador que es el mismo si el mensaje se envía de nuevo, para que puedas ignorar repeticiones) y X-Nathara UAMS-Signature (t=hora,v1=firma: el HMAC-SHA256 de la hora, un punto y el cuerpo, hecho con el secreto). Cualquier respuesta de 200 a 299 cuenta como recibida; cualquier otra se reintenta más tarde.",
       "body": "Un mensaje para \"Se termina el trabajo\":"
     },
     "toast": {
