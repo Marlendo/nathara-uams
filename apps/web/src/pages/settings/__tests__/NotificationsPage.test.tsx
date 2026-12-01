@@ -279,7 +279,7 @@ describe('NotificationsPage', () => {
       renderPage()
 
       expect(await screen.findByText(/cannot receive push notifications/i)).toBeInTheDocument()
-      expect(screen.getByText(/add FixFlow to the Home Screen/i)).toBeInTheDocument()
+      expect(screen.getByText(/add Nathara UAMS to the Home Screen/i)).toBeInTheDocument()
       expect(screen.queryByRole('switch', { name: /on this device/i })).not.toBeInTheDocument()
     })
 

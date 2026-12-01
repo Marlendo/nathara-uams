@@ -9,7 +9,7 @@ class PdfReportService
 
   # ── Public API ─────────────────────────────────────────────────────────────
 
-  def self.work_order_summary(data, org_name: "FixFlow")
+  def self.work_order_summary(data, org_name: "Nathara UAMS")
     build do |pdf|
       page_header(pdf, org_name, "Work Order Summary Report", data[:period])
       totals_section(pdf, data[:totals])

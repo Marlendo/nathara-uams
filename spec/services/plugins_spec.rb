@@ -96,7 +96,7 @@ RSpec.describe Plugins do
     it "is refused, with the reason, when written for another plugin API" do
       install_plugins("old" => PluginHelpers::GOOD_PLUGIN.sub("api 1", "api 7"))
 
-      expect(failure_for("old").message).to eq("Plugins::Error: it was written for plugin API 7, and this FixFlow offers 1")
+      expect(failure_for("old").message).to eq("Plugins::Error: it was written for plugin API 7, and this Nathara UAMS offers 1")
     end
 
     it "is refused when it does not say which API it was written for" do

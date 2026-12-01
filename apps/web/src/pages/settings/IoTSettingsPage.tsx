@@ -29,7 +29,7 @@ const scopesOf = (scopes: string[] | undefined): ('iot' | 'read' | 'write')[] =>
   return (['iot', 'read', 'write'] as const).filter((s) => shown.has(s))
 }
 
-const ORG_TOKEN = 'org_tk_fixflow_demo_001'
+const ORG_TOKEN = 'org_tk_uams_demo_001'
 
 function ApiKeysTab() {
   const { t } = useTranslation()
@@ -241,7 +241,7 @@ function MqttTab() {
 
           <div className="space-y-3">
             {[
-              { label: 'Host', value: 'mqtt.fixflow.io', key: 'host' },
+              { label: 'Host', value: 'mqtt.example.com', key: 'host' },
               { label: 'Port (TLS)', value: '8883', key: 'port' },
               { label: 'Username', value: ORG_TOKEN, key: 'username' },
               { label: 'Password', value: '••••••••••••', key: 'password', masked: true },

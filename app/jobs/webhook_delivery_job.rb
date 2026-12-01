@@ -37,11 +37,11 @@ error: "The webhook was switched off or removed.")
 
   def gave_up(webhook, result)
     webhook.update_columns(last_delivery_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
-    return webhook.disable!("The receiver answered 410 Gone, so FixFlow stopped sending to it.") if result.gone
+    return webhook.disable!("The receiver answered 410 Gone, so Nathara UAMS stopped sending to it.") if result.gone
 
     failures = webhook.consecutive_failures + 1
     webhook.update_columns(consecutive_failures: failures) # rubocop:disable Rails/SkipsModelValidations
     return unless failures >= Webhook::DISABLE_AFTER
-    webhook.disable!("#{failures} messages in a row could not be delivered, so FixFlow stopped sending to it.")
+    webhook.disable!("#{failures} messages in a row could not be delivered, so Nathara UAMS stopped sending to it.")
   end
 end

@@ -19,7 +19,7 @@ function Page({ title, late = false }: { title: string; late?: boolean }) {
 }
 
 function renderApp() {
-  server.use(http.get('/api/v1/localization_settings', () => HttpResponse.json({ localization: {} })), http.get('/api/v1/branding', () => HttpResponse.json({ branding: { name: 'FixFlow', primary_color: '#2563eb' } })))
+  server.use(http.get('/api/v1/localization_settings', () => HttpResponse.json({ localization: {} })), http.get('/api/v1/branding', () => HttpResponse.json({ branding: { name: 'Nathara UAMS', primary_color: '#2563eb' } })))
   act(() => useAuthStore.setState({ user: { id: 1, email: 'a@b.test', full_name: 'Ana Ruiz', role: 'admin', organization_id: 1 } as User, isAuthenticated: true }))
   return render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
@@ -49,12 +49,12 @@ describe('moving through the app by keyboard and screen reader', () => {
     renderApp()
     expect(await screen.findByRole('heading', { name: 'Alpha' })).toBeInTheDocument()
     await act(async () => { await Promise.resolve() })
-    expect(document.title).toBe('Alpha · FixFlow')
+    expect(document.title).toBe('Alpha · Nathara UAMS')
 
     await userEvent.click(screen.getByRole('link', { name: 'go to b' }))
     expect(await screen.findByRole('heading', { name: 'Beta' })).toBeInTheDocument()
     await act(async () => { await new Promise((r) => setTimeout(r, 20)) })
-    expect(document.title).toBe('Beta · FixFlow')
+    expect(document.title).toBe('Beta · Nathara UAMS')
   })
 
   it('says the new page aloud and puts the keyboard at the top of it after a navigation, but not on the first page', async () => {

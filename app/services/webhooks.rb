@@ -59,7 +59,7 @@ module Webhooks
   # A test message to one webhook (not the company's other webhooks), so an address can be checked.
   def ping(webhook)
     event_id = "evt_#{SecureRandom.uuid}"
-    payload = { id: event_id, event: "ping", created_at: Time.current.iso8601, data: { message: "This is a test from FixFlow." } }
+    payload = { id: event_id, event: "ping", created_at: Time.current.iso8601, data: { message: "This is a test from Nathara UAMS." } }
     WebhookDelivery.create!(webhook: webhook, organization: webhook.organization, event: "ping", event_id: event_id, payload: payload)
   end
 end

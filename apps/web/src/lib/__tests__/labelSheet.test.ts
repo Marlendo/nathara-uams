@@ -21,7 +21,7 @@ describe('label sizes', () => {
   })
 
   it('leave the narrowest bar of a barcode for a normal tag wide enough to print and to scan (0.2 mm), on every size', () => {
-    const modules = code128Modules('FF-000001')!.length // the longest tag FixFlow makes
+    const modules = code128Modules('FF-000001')!.length // the longest tag Nathara UAMS makes
     for (const size of Object.values(LABEL_SIZES)) expect(barcodeModuleWidth(size, modules)).toBeGreaterThanOrEqual(0.2)
   })
 

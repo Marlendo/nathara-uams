@@ -33,8 +33,8 @@ class ApiKey < ApplicationRecord
   # ─── Key generation ────────────────────────────────────────────────────────
 
   # A new key is 256 random bits, so a fast hash is as safe as a slow one here (there is nothing to guess), and a fast one
-  # lets every request of a program be checked without a second of work. Keys made before this carry a bcrypt digest, and
-  # are still checked that way.
+  # lets every request of a program be checked without a second of work. sha256-ONLY sejak S-2/SEC-0002
+  # (cabang bcrypt untuk kunci lama DIHAPUS total: 0 kunci bcrypt di DB + kunci tanpa prefix sha256: DITOLAK).
   def self.generate
     raw_key = "#{KEY_PREFIX}#{SecureRandom.hex(32)}"
     [raw_key, digest_for(raw_key)]
@@ -59,14 +59,11 @@ class ApiKey < ApplicationRecord
     key&.tap { |found| found.update_columns(key_hint: hint_for(raw_key)) }
   end
 
+  # sha256-ONLY (S-2): digest lain (termasuk bcrypt legasi) DITOLAK.
   def matches?(raw_key)
-    if key_digest.start_with?("sha256:")
-      ActiveSupport::SecurityUtils.secure_compare(key_digest, self.class.digest_for(raw_key))
-    else
-      BCrypt::Password.new(key_digest) == raw_key
-    end
-  rescue BCrypt::Errors::InvalidHash
-    false
+    return false unless key_digest.start_with?("sha256:")
+
+    ActiveSupport::SecurityUtils.secure_compare(key_digest, self.class.digest_for(raw_key))
   end
 
   # What the key was set up for: scopes of keys from before scopes existed come back as the one thing they could do.

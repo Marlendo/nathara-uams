@@ -1,7 +1,8 @@
 # Nathara UAMS — STAGING = PROD-efektif di VPS ini (tanpa VPS prod terpisah).
 # Domain: https://uams.nathara.ac.id. TARGET_ENV=staging (= efek PROD).
-# Compose app SAJA (web/api/sidekiq + mqtt broker). DILARANG service db/postgres,
-# redis, s3 per-app. DB/cache reuse cluster sentral ~/staging/docker:
+# Compose app SAJA (web/api/sidekiq TANPA mqtt — broker per-app KILL S-1/SEC-0002:
+# tidak ada mqtt sentral; sensor via HTTP ingest ApiKey tetap jalan). DILARANG
+# service db/postgres, redis, s3 per-app. DB/cache reuse cluster sentral ~/staging/docker:
 # staging-postgres-18 (postgres:18), staging-redis, network staging-shared.
 # Storage objek WAJIB Cloudflare R2 PROD bucket nathara-uams (S3-compatible).
 name: nathara-uams
@@ -32,10 +33,10 @@ x-api-env: &api-env
   SEED_DB:                "false"
   FIXFLOW_UPDATE_CHECK:   "false"
   AI_ENABLED:             "false"
-  MQTT_HOST:              mqtt
-  MQTT_PORT:              "1883"
-  MQTT_USERNAME:          ${MQTT_USERNAME:-}
-  MQTT_PASSWORD:          ${MQTT_PASSWORD:-}
+  # IoT over MQTT default-MATI (S-1): tidak ada broker per-app maupun sentral;
+  # sensor mengirim via HTTP POST /api/v1/iot/ingest (ApiKey sha256: scope iot).
+  # MQTT_SUBSCRIBER=false eksplisit agar thread subscriber tidak mencoba localhost.
+  MQTT_SUBSCRIBER:        "false"
 
 services:
   # Pintu depan: web app, dengan /api dan /cable diteruskan ke service api.
@@ -89,8 +90,6 @@ services:
       - "host.docker.internal:host-gateway"
     volumes:
       - ./plugins:/app/plugins:ro
-    depends_on:
-      - mqtt
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:3000/api/v1/health"]
       interval: 30s
@@ -121,36 +120,7 @@ services:
     networks:
       - staging-shared
 
-  # Broker sensor. Perangkat IoT konek ke port 1883 dengan MQTT_USERNAME/PASSWORD.
-  mqtt:
-    image: eclipse-mosquitto:2.1.2-alpine
-    restart: unless-stopped
-    command:
-      - sh
-      - -c
-      - >-
-        rm -f /mosquitto/passwd &&
-        mosquitto_passwd -b -c /mosquitto/passwd "$$MQTT_USERNAME" "$$MQTT_PASSWORD" &&
-        chown mosquitto:mosquitto /mosquitto/passwd &&
-        exec mosquitto -c /mosquitto/config/mosquitto.conf
-    environment:
-      MQTT_USERNAME: ${MQTT_USERNAME:-}
-      MQTT_PASSWORD: ${MQTT_PASSWORD:-}
-    ports:
-      - "1883:1883"
-    volumes:
-      - ./config/mosquitto:/mosquitto/config:ro
-      - mqtt_data:/mosquitto/data
-    healthcheck:
-      test: ["CMD-SHELL", "mosquitto_sub -h 127.0.0.1 -p 1883 -u \"$$MQTT_USERNAME\" -P \"$$MQTT_PASSWORD\" -t '$$SYS/broker/uptime' -C 1 -W 5"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-    networks:
-      - staging-shared
-
 volumes:
-  mqtt_data:
   caddy_data:
   caddy_config:
 

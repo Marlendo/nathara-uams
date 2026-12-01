@@ -8,10 +8,8 @@ gem "puma", ">= 5.0"
 # DIMATIKAN TOTAL (kill-list K-1/K-2/K-4/K-5). Verifikasi JWT RS256 via `jwt`
 # (JWKS prod, cache 10 mnt) di Sso::TokenVerifier.
 gem "jwt", "~> 3.0"
-# QUARANTINE fase-1 (K-3): HANYA untuk ApiKey mesin yang lama (bcrypt digest).
-# DILARANG untuk password user (password user DIMATIKAN total). Tahap-2 KILL
-# setelah rotasi paksa semua kunci bcrypt -> sha256-only.
-gem "bcrypt", "~> 3.1" # ApiKey hashes keys with BCrypt directly
+# bcrypt KILL TOTAL S-2/SEC-0002: ApiKey sha256-only (0 kunci bcrypt di DB,
+# cabang BCrypt di ApiKey#matches? DIHAPUS). DILARANG tambah kembali.
 
 # Multi-tenancy
 gem "acts_as_tenant", "~> 1.0"

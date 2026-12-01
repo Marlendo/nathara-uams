@@ -85,11 +85,11 @@ describe('WebhooksPage', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Webhooks' })).toBeInTheDocument()
   })
 
-  it('lists each webhook with its address, events and status, including one FixFlow switched off', async () => {
+  it('lists each webhook with its address, events and status, including one Nathara UAMS switched off', async () => {
     serve([
       hook({ last_delivery_at: new Date().toISOString() }),
       hook({ id: 2, name: 'Zapier', url: 'https://hooks.zapier.test/x', events: ['asset.created'], active: false, enabled: false }),
-      hook({ id: 3, name: 'Broken', url: 'https://hooks.example.test/in/broken', enabled: false, disabled_at: '2026-11-10T10:00:00Z', disabled_reason: '10 messages in a row could not be delivered, so FixFlow stopped sending to it.', consecutive_failures: 10 }),
+      hook({ id: 3, name: 'Broken', url: 'https://hooks.example.test/in/broken', enabled: false, disabled_at: '2026-11-10T10:00:00Z', disabled_reason: '10 messages in a row could not be delivered, so Nathara UAMS stopped sending to it.', consecutive_failures: 10 }),
     ])
     renderPage()
 
@@ -97,14 +97,14 @@ describe('WebhooksPage', () => {
     expect(screen.getByText('https://hooks.example.test/in/abc')).toBeInTheDocument()
     expect(screen.getByText('Active')).toBeInTheDocument()
     expect(screen.getByText('Switched off')).toBeInTheDocument()
-    expect(screen.getByText('Switched off by FixFlow')).toBeInTheDocument()
-    expect(screen.getByRole('alert')).toHaveTextContent('10 messages in a row could not be delivered, so FixFlow stopped sending to it.')
+    expect(screen.getByText('Switched off by Nathara UAMS')).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent('10 messages in a row could not be delivered, so Nathara UAMS stopped sending to it.')
     expect(screen.getByText('10 messages in a row could not be delivered')).toBeInTheDocument()
     expect(screen.getByText(/Last message/)).toBeInTheDocument()
   })
 
-  it('switches a webhook on again when FixFlow had switched it off', async () => {
-    const sent = serve([hook({ enabled: false, disabled_at: '2026-11-10T10:00:00Z', disabled_reason: 'The receiver answered 410 Gone, so FixFlow stopped sending to it.' })])
+  it('switches a webhook on again when Nathara UAMS had switched it off', async () => {
+    const sent = serve([hook({ enabled: false, disabled_at: '2026-11-10T10:00:00Z', disabled_reason: 'The receiver answered 410 Gone, so Nathara UAMS stopped sending to it.' })])
     renderPage()
 
     await userEvent.click(await screen.findByRole('button', { name: 'Switch on again' }))

@@ -18,20 +18,20 @@ beforeEach(() => {
 })
 
 describe('Sidebar branding', () => {
-  it("shows the company's logo in place of the FixFlow name", async () => {
+  it("shows the company's logo in place of the Nathara UAMS name", async () => {
     server.use(http.get('/api/v1/branding', () => HttpResponse.json({
       branding: { name: 'Acme Corp', logo_url: '/api/v1/storage/x/logo.png', favicon_url: null, primary_color: '#2563eb', login_headline: 'x', login_subtitle: '' },
     })))
     mount()
 
     expect(await screen.findByAltText('Acme Corp')).toHaveAttribute('src', '/api/v1/storage/x/logo.png')
-    expect(screen.queryByText('FixFlow')).not.toBeInTheDocument()
+    expect(screen.queryByText('Nathara UAMS')).not.toBeInTheDocument()
   })
 
-  it('shows the FixFlow mark and name when there is no logo', async () => {
+  it('shows the Nathara UAMS mark and name when there is no logo', async () => {
     mount()
 
-    expect(await screen.findByText('FixFlow')).toBeInTheDocument()
+    expect(await screen.findByText('Nathara UAMS')).toBeInTheDocument()
     expect(screen.queryByRole('img')).not.toBeInTheDocument()
   })
 })

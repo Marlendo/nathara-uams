@@ -2,7 +2,7 @@ FactoryBot.define do
   factory :api_key do
     organization
     name        { "Test Gateway" }
-    key_digest  { BCrypt::Password.create("fxk_testkey123") }
+    key_digest  { ApiKey.digest_for("fxk_testkey123") }
     active      { true }
     scopes      { ["iot:write"] }
 

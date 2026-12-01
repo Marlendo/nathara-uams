@@ -59,7 +59,7 @@ describe('SystemHealthPage', () => {
   it('shows the version, how long it has been up and the services it depends on', async () => {
     renderPage()
     expect(await screen.findByText(`Version ${health.app.version}, running in ${health.app.environment} mode.`)).toBeInTheDocument()
-    expect(fact(await card('FixFlow'), 'Up for')).toBe(formatUptime(health.app.uptime_seconds))
+    expect(fact(await card('Nathara UAMS'), 'Up for')).toBe(formatUptime(health.app.uptime_seconds))
     const database = await card('Database')
     expect(fact(database, 'PostgreSQL')).toBe(health.database.server)
     expect(fact(database, 'Response time')).toBe(`${health.database.latency_ms} ms`)
@@ -82,7 +82,7 @@ describe('SystemHealthPage', () => {
       email: { ...health.email, status: 'warning', message: 'Email is not set up, so invitations are not sent.' },
     }))
     renderPage()
-    expect(await screen.findByRole('status')).toHaveTextContent('Something that FixFlow needs is down.')
+    expect(await screen.findByRole('status')).toHaveTextContent('Something that Nathara UAMS needs is down.')
     const jobs = await card('Background jobs')
     expect(within(jobs).getByText('Down')).toBeInTheDocument()
     expect(within(jobs).getByText('No background worker is running, so emails stop.')).toBeInTheDocument()

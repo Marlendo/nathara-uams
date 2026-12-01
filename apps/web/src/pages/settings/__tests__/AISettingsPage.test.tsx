@@ -102,7 +102,7 @@ describe('AISettingsPage', () => {
     expect(screen.getByLabelText('Address')).toHaveValue('http://model.lan:11434/v1')
     expect(screen.getByLabelText('Model')).toHaveValue('llama3')
     expect(screen.getByLabelText('Key (if it asks for one)')).toHaveValue('')
-    expect(screen.getByText(/sent only to model\.lan, which FixFlow has checked is on this server or a private network/)).toBeInTheDocument()
+    expect(screen.getByText(/sent only to model\.lan, which Nathara UAMS has checked is on this server or a private network/)).toBeInTheDocument()
   })
 
   it("asks for each provider's own fields", async () => {
@@ -272,7 +272,7 @@ describe('AISettingsPage', () => {
     renderPage()
 
     expect(await screen.findByText(/This comes from the server's \.env file/)).toBeInTheDocument()
-    expect(screen.getByText(/The key is set in the server's \.env file\. Enter it here to move it into FixFlow\./)).toBeInTheDocument()
+    expect(screen.getByText(/The key is set in the server's \.env file\. Enter it here to move it into Nathara UAMS\./)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Forget these settings' })).not.toBeInTheDocument() // nothing saved to forget
   })
 

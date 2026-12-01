@@ -60,7 +60,7 @@ module Plugins
         raise Error, "the name #{key.inspect} must be lower-case letters, digits and _ (2 to 40, starting with a letter)"
       end
       raise Error, "it has no title" if title.blank?
-      raise Error, "it was written for plugin API #{api.inspect}, and this FixFlow offers #{API_VERSION}" unless api == API_VERSION
+      raise Error, "it was written for plugin API #{api.inspect}, and this Nathara UAMS offers #{API_VERSION}" unless api == API_VERSION
       raise Error, "it adds no report and no channel" if reports.empty? && channels.empty?
 
       [reports, channels].each { |list| validate_unique!(list) }

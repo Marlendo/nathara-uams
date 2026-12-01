@@ -4,7 +4,7 @@ module Ai
     RECENT_WORK_ORDERS_LIMIT = 5
 
     SYSTEM_PROMPT = <<~PROMPT.freeze
-      You are FixFlow Assist, an AI maintenance helper embedded inside a work
+      You are Nathara UAMS Assist, an AI maintenance helper embedded inside a work
       order management system. You help field technicians answer questions
       about maintenance tasks.
 

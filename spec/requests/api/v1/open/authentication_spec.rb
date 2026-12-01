@@ -182,12 +182,19 @@ headers: { "X-API-Key" => legacy_raw }
   end
 
   describe "ApiKey.authenticate" do
-    it "still finds a key made before key hints and before fast digests (bcrypt, no hint), and gives it a hint" do
+    it "still finds a sha256 key made before key hints (no hint), and gives it a hint" do
       raw = "fxk_#{SecureRandom.hex(32)}"
-      old = create(:api_key, organization: org, key_digest: BCrypt::Password.create(raw), key_hint: nil, scopes: [])
+      old = create(:api_key, organization: org, key_digest: ApiKey.digest_for(raw), key_hint: nil, scopes: [])
 
       expect(ApiKey.authenticate(raw)).to eq(old)
       expect(old.reload.key_hint).to eq(raw.first(12))
+    end
+
+    it "rejects a legacy bcrypt digest (sha256-only, S-2)" do
+      raw = "fxk_#{SecureRandom.hex(32)}"
+      create(:api_key, organization: org, key_digest: "$2a$12$legacybcryptdigestplaceholder00000000000000000000", key_hint: raw.first(12), scopes: [])
+
+      expect(ApiKey.authenticate(raw)).to be_nil
     end
 
     it "finds nothing for a key of another shape, or a near miss" do

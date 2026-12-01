@@ -1,8 +1,8 @@
 require "rails_helper"
 
-# Nathara UAMS — STAGING = PROD-efektif. Compose app SAJA (web/api/sidekiq +
-# mqtt broker); DB/cache reuse cluster sentral, storage R2. DILARANG service
-# db/postgres, redis, s3 per-app (lihat plan SA-UAMS §Infra + PM-UAMS §scope).
+# Nathara UAMS — STAGING = PROD-efektif. Compose app SAJA (web/api/sidekiq TANPA
+# mqtt — broker per-app KILL S-1/SEC-0002); DB/cache reuse cluster sentral,
+# storage R2. DILARANG service db/postgres, redis, s3, mqtt per-app.
 RSpec.describe "The production stack" do
   def read(path) = Rails.root.join(path).read
 
@@ -18,7 +18,7 @@ RSpec.describe "The production stack" do
 
   describe "docker-compose.prod.yml" do
     it "is app-only: no per-app db/postgres, redis or s3 storage" do
-      expect(services.keys).to contain_exactly("web", "https", "api", "sidekiq", "mqtt")
+      expect(services.keys).to contain_exactly("web", "https", "api", "sidekiq")
       images = services.values.map { |s| s["image"].to_s }.join("\n")
       expect(images).not_to match(/postgres|redis|seaweedfs|minio/i)
     end
@@ -39,9 +39,8 @@ RSpec.describe "The production stack" do
       published = services.transform_values { |service| Array(service["ports"]).map { |port| port.to_s.rpartition(":").first } }
       published.reject! { |_, ports| ports.empty? }
 
-      expect(published.keys).to contain_exactly("web", "mqtt", "https")
+      expect(published.keys).to contain_exactly("web", "https")
       expect(published["web"]).to eq(["${HTTP_BIND:-0.0.0.0}:${HTTP_PORT:-80}"])
-      expect(published["mqtt"]).to eq(["1883"])
       expect(published["https"]).to eq(["${HTTPS_HTTP_PORT:-80}", "${HTTPS_PORT:-443}"])
     end
 
@@ -100,14 +99,11 @@ RSpec.describe "The production stack" do
       expect(services["api"]["extra_hosts"]).to eq(["host.docker.internal:host-gateway"])
     end
 
-    it "writes the broker's password file where the broker's configuration reads it" do
-      path = read("config/mosquitto/mosquitto.conf")[/^password_file\s+(\S+)/, 1]
-      command = services["mqtt"]["command"].join(" ")
-
-      expect(path).to be_present
-      expect(command).to include("mosquitto_passwd -b -c #{path}")
-      expect(command).to include("chown mosquitto:mosquitto #{path}") # it runs as that user, and the file is made by root
-      expect(command).to include("rm -f #{path}") # a restarted container keeps the old file; mosquitto_passwd will not overwrite it
+    it "keeps MQTT subscriber default-off (no broker per-app nor sentral, S-1)" do
+      env = services["api"]["environment"]
+      expect(env["MQTT_SUBSCRIBER"]).to eq("false")
+      expect(env.keys.grep(/\AMQTT_(HOST|PORT|USERNAME|PASSWORD)\z/)).to eq([])
+      expect(services.values.flat_map { |s| Array(s["ports"]).map(&:to_s) }.join("\n")).not_to match(/1883/)
     end
   end
 

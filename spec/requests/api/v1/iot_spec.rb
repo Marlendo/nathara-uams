@@ -7,7 +7,7 @@ RSpec.describe "IoT Ingestion & Data API", type: :request do
   let(:headers) { auth_headers_for(user) }
 
   let(:raw_key)  { "fxk_validkey123abc" }
-  let!(:api_key) { create(:api_key, organization: org, key_digest: BCrypt::Password.create(raw_key)) }
+  let!(:api_key) { create(:api_key, organization: org, key_digest: ApiKey.digest_for(raw_key)) }
 
   # ── POST /api/v1/iot/ingest ──────────────────────────────────────────────
 

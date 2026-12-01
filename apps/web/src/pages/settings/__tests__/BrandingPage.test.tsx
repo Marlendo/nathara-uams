@@ -12,7 +12,7 @@ import type { Role } from '@/types'
 
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn(), info: vi.fn() } }))
 
-const saved = { name: 'Acme', logo_url: null, favicon_url: null, primary_color: '#2563eb', login_headline: 'Sign in to FixFlow', login_subtitle: 'Enter your credentials to continue' }
+const saved = { name: 'Acme', logo_url: null, favicon_url: null, primary_color: '#2563eb', login_headline: 'Sign in to Acme', login_subtitle: 'Maintenance requests start here' }
 
 function signInAs(role: Role) {
   useAuthStore.setState({ user: { id: 1, email: 'a@b.c', full_name: 'Ada', role, organization_id: 1 } as never, isAuthenticated: true })

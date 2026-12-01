@@ -75,7 +75,7 @@ describe('ApiKeyCreateModal: what a screen reader announces for each control', (
     const scopes = screen.getByRole('group', { name: 'What this key may do' })
     const iot = within(scopes).getByRole('checkbox', { name: /Send sensor readings/ })
     expect(iot).toBeChecked()
-    expect(iot).toHaveAccessibleDescription('For gateways and sensors that send readings to FixFlow.')
+    expect(iot).toHaveAccessibleDescription('For gateways and sensors that send readings to Nathara UAMS.')
     expect(within(scopes).getByRole('checkbox', { name: /Read work orders, assets, locations and parts/ })).not.toBeChecked()
     expect(within(scopes).getByRole('checkbox', { name: /Also create and change work orders and assets/ })).not.toBeChecked()
   })

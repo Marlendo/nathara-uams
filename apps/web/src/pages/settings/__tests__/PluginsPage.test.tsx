@@ -28,7 +28,7 @@ const channel = (over: Record<string, unknown> = {}) => ({
 })
 
 const plugin = (over: Record<string, unknown> = {}) => ({
-  key: 'ntfy', title: 'ntfy', version: '1.0.0', summary: 'Sends notifications to an ntfy topic.', author: 'FixFlow', folder: 'ntfy',
+  key: 'ntfy', title: 'ntfy', version: '1.0.0', summary: 'Sends notifications to an ntfy topic.', author: 'Nathara UAMS', folder: 'ntfy',
   enabled: true, reports: [], channels: [channel()], ...over,
 })
 

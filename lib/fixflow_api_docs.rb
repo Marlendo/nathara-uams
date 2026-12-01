@@ -39,9 +39,9 @@ module FixflowApiDocs
 
     Every endpoint of the API, written from the server's routes by `rails docs:api` (do not edit this page by hand).
     How to sign in, what answers look like and what the limits are is on the [API](api.md) page. In the paths, `:id` and
-    the like stand for a value, and `:format` is left out. Live updates are a WebSocket at `/cable`. The `auth` group also
-    holds the standard routes of the sign-in library that nothing uses (`sign_up/edit` and the like): the ones to use are
-    `sign_in`, `sign_out`, `two_factor`, `password` and `me`; `sign_up` works only until the first company exists.
+    the like stand for a value, and `:format` is left out. Live updates are a WebSocket at `/cable`. Sign-in is SSO-only:
+    `GET /api/v1/sso/login` (302 murni ke portal SSO), `POST /api/v1/sso/session` (handoff JWT), `GET /api/v1/sso/me`
+    and `DELETE /api/v1/sso/logout`. Local password/two-factor/directory routes are REMOVED (see kill-list SSO).
 
     The **Stability** column says what [version 1.0 promises](stability.md): **Stable** endpoints (the public API under
     `/api/v1/open`, sensor ingestion and the health check) do not change within 1.x except by adding to them. **Web app**
