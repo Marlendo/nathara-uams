@@ -17,7 +17,8 @@ namespace :fixflow do
         first_name:   "Admin",
         last_name:    "User",
         role:         :admin,
-        organization: org
+        organization: org,
+        jti:          SecureRandom.uuid # kolom legasi devise-jwt (NOT NULL); sesi SSO tidak memakainya
       )
       puts "Created organization: #{org.name} (id: #{org.id})"
       puts "Created admin user:   #{user.email} (no local password — sign in via SSO Nathara)"

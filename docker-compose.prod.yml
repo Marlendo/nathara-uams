@@ -40,6 +40,7 @@ x-api-env: &api-env
 services:
   # Pintu depan: web app, dengan /api dan /cable diteruskan ke service api.
   web:
+    container_name: uams-web
     build:
       context: apps/web
     image: ${UAMS_IMAGE_REPO:-nathara-uams}/nathara-uams-web:${UAMS_VERSION:-0.1.0}

@@ -1,4 +1,7 @@
 class ApplicationController < ActionController::API
+  # Sesi SSO "uams-sso" = cookie signed httpOnly. App API-only (tanpa session
+  # middleware) tetap butuh helper `cookies` → include eksplisit per controller.
+  include ActionController::Cookies
   include Pagy::Backend
   include SecureHeaders if defined?(SecureHeaders)
 
