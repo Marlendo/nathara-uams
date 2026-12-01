@@ -11,6 +11,9 @@ module Api
       # TANPA PKCE per-app, TANPA /api/auth/callback interim, TANPA redirect_to
       # callback app. Kontrak JWT env-driven; kosong = fail-closed 503.
       class SessionsController < ActionController::API
+        # API-only tanpa helper cookies bawaan; sesi app "uams-sso" butuh cookies.
+        include ActionController::Cookies
+
         # GET /api/v1/sso/login?next=/app/...
         def login
           target = SsoConfig.login_base_url + "/login"
