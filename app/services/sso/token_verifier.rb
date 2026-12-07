@@ -6,7 +6,8 @@ module Sso
   #
   # - Hanya cache KUNCI (TTL default 10 menit, tunable SSO_JWKS_TTL_MS).
   #   DILARANG cache decision user: tiap request verifikasi signature+expiry sendiri.
-  # - Cek iss + aud wajib cocok (exact) + expiry dengan skew ±CLOCK_SKEW_S.
+  # - Validasi = iss exact + expiry dengan skew ±CLOCK_SKEW_S. AUD TIDAK dibaca,
+  #   TIDAK dicek, TIDAK dijadikan syarat (keputusan human FINAL).
   class TokenVerifier
     CACHE_KEY = "sso:jwks_keys_v1".freeze
 
@@ -30,7 +31,6 @@ module Sso
         {
           algorithm: "RS256",
           iss: SsoConfig.jwt_iss, verify_iss: true,
-          aud: SsoConfig.jwt_aud, verify_aud: true,
           verify_expiration: true,
           leeway: SsoConfig.clock_skew_s
         }
@@ -40,8 +40,6 @@ module Sso
       raise InvalidToken, "token kedaluwarsa"
     rescue JWT::InvalidIssuerError
       raise InvalidToken, "iss tidak cocok"
-    rescue JWT::InvalidAudError
-      raise InvalidToken, "aud tidak cocok"
     rescue JWT::DecodeError => e
       raise InvalidToken, "token tidak valid (#{e.class})"
     end

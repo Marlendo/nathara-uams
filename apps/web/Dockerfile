@@ -1,19 +1,19 @@
-# The front door of a FixFlow install: nginx serving the web app, and passing /api and /cable on to the Rails container.
+# The front door of Nathara UAMS: nginx serving the web app, passing /api and /cable to Rails.
 
-# Stage 1: build the web app
-FROM node:20.20.2-alpine AS builder
+# Stage 1: build the web app — FE WAJIB bun (D-PKCE-5). NOL package manager lain.
+FROM oven/bun:1.4.4-alpine AS builder
 
 WORKDIR /app
 
-COPY package*.json ./
-RUN npm ci --legacy-peer-deps
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
 
 COPY . .
 # The app is served from the same address as the API (nginx.conf passes /api on), so it asks for relative paths.
 # Set here, not read from an .env file: those are not in a fresh clone, and the image must not depend on them.
 ENV VITE_API_URL=/api/v1 \
     VITE_APP_ENV=production
-RUN npm run build
+RUN bun run build
 
 # Stage 2: serve it
 FROM nginx:1.31.7-alpine

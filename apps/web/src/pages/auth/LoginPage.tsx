@@ -5,18 +5,18 @@ import { Button } from '@/components/ui/Button'
 import { LanguageSelect } from '@/components/ui/LanguageSelect'
 import { useBranding } from '@/hooks/useSettings'
 import { goToSsoLogin } from '@/hooks/useAuth'
+import { safeNext } from '@/api'
 
 const SERVER_DEFAULT_HEADLINE = 'Sign in to Nathara UAMS'
 const SERVER_DEFAULT_SUBTITLE = 'Manage assets, work orders and maintenance in one place'
 const customText = (text: string | null | undefined, serverDefault: string) => (text && text !== serverDefault ? text : null)
 
-// Satu-satunya pintu masuk: 1 tombol -> redirect MURNI ke SSO pusat Nathara.
-// DILARANG input kredensial lokal dalam bentuk apa pun. safeNext: /app/* saja.
+// Satu-satunya pintu masuk: 1 tombol -> initiate 302 BERKONTEKS ke SSO pusat
+// (PKCE S256). DILARANG input kredensial lokal. safeNext: /app exact atau /app/.
 export function LoginPage() {
   const { t } = useTranslation()
   const [searchParams] = useSearchParams()
-  const rawNext = searchParams.get('next') ?? undefined
-  const next = rawNext && rawNext.startsWith('/app') && !rawNext.includes('://') && !rawNext.includes('\\') ? rawNext : undefined
+  const next = safeNext(searchParams.get('next'))
   const { data: branding } = useBranding()
 
   return (

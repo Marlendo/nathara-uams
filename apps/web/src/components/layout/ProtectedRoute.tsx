@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuthStore } from '@/stores/authStore'
+import { safeNext } from '@/api'
 import type { Role } from '@/types'
 
 interface ProtectedRouteProps {
@@ -13,7 +14,8 @@ export function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
   const location = useLocation()
 
   if (!isAuthenticated) {
-    const next = location.pathname.startsWith('/app') ? location.pathname + location.search : undefined
+    const path = safeNext(location.pathname)
+    const next = path ? path + location.search : undefined
     return <Navigate to={next ? `/login?next=${encodeURIComponent(next)}` : '/login'} replace />
   }
 

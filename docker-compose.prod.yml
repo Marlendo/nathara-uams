@@ -20,7 +20,7 @@ x-api-env: &api-env
   # SSO pusat Nathara (satu-satunya jalan masuk; kosong = fail-closed 503).
   SUPABASE_JWKS_URL:      ${SUPABASE_JWKS_URL:?Set SUPABASE_JWKS_URL (JWKS prod resmi)}
   SUPABASE_JWT_ISS:       ${SUPABASE_JWT_ISS:?Set SUPABASE_JWT_ISS (iss exact)}
-  SUPABASE_JWT_AUD:       ${SUPABASE_JWT_AUD:?Set SUPABASE_JWT_AUD (aud exact)}
+  # AUD DICABUT FINAL — JANGAN isi/minta variabel aud lama.
   SUPABASE_ANON_KEY:      ${SUPABASE_ANON_KEY:-}
   UAMS_APP_SECRET:        ${UAMS_APP_SECRET:?Set UAMS_APP_SECRET 32+ char untuk cookie sesi uams-sso}
   SSO_LOGIN_URL:          ${SSO_LOGIN_URL:-https://sso.nathara.ac.id}

@@ -2,23 +2,38 @@ import { apiClient } from './client'
 import type { InvitationDetails, User } from '@/types'
 
 /**
- * SSO pusat Nathara (Model B final). Tidak ada lagi password/token Bearer di
+ * SSO pusat Nathara (PKCE berkonteks S256). Tidak ada password/token Bearer di
  * JS: sesi = cookie httpOnly "uams-sso" (SameSite=Lax), dikirim otomatis
  * browser karena API base relatif satu domain.
  */
+
+/** safeNext tegas (D-PKCE-3, sinkron BE): HANYA "/app" exact atau prefix "/app/". */
+export function safeNext(next?: string | null): string | undefined {
+  if (!next) return undefined
+  const value = next.trim()
+  if (value !== '/app' && !value.startsWith('/app/')) return undefined
+  if (value.startsWith('//') || value.includes('\\') || value.includes('://')) return undefined
+  if (/^\/[a-z]+:/i.test(value)) return undefined
+  return value
+}
+
 function loginUrl(next?: string): string {
-  const safe = next && next.startsWith('/app') && !next.includes('://') && !next.includes('\\') ? next : undefined
+  const safe = safeNext(next)
   return safe ? `/api/v1/sso/login?next=${encodeURIComponent(safe)}` : '/api/v1/sso/login'
 }
 
 export const authApi = {
-  /** URL redirect murni ke SSO pusat (dipakai halaman /login). */
+  /** URL initiate 302 berkonteks ke SSO pusat (dipakai halaman /login). */
   loginUrl,
 
-  /** Validasi JWT handoff -> provision -> cookie sesi app. Dipakai setelah kembali dari SSO pusat. */
-  createSession: (token: string) =>
+  /**
+   * Tukar sso-code di BFF: ?code&state dari /auth/callback dikirim sebagai
+   * {code, state} (server yang pegang verifier + anon key). Token/refresh TIDAK
+   * pernah disimpan di JS. Nilai code/state TIDAK dicatat di log.
+   */
+  createSession: (code: string, state: string) =>
     apiClient.post<{ success: boolean; data: { id: number; email: string; role: string; linked: boolean; created: boolean } }>(
-      '/sso/session', { token },
+      '/sso/session', { code, state },
     ).then((r) => r.data.data),
 
   invitation: (token: string) =>

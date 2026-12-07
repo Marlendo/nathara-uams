@@ -70,7 +70,7 @@ class FixflowConfigCheck
   # Kontrak JWT SSO pusat (SSOT PM Production, env-driven). Kosong = fail-closed:
   # adapter menolak start/request dengan 503 jujur. DILARANG mengarang di kode.
   def sso_contract
-    missing = %w[SUPABASE_JWKS_URL SUPABASE_JWT_ISS SUPABASE_JWT_AUD].select { |k| !present?(k) }
+    missing = %w[SUPABASE_JWKS_URL SUPABASE_JWT_ISS].reject { |k| present?(k) }
     return if missing.empty?
 
     problem(:error, missing.join(","),

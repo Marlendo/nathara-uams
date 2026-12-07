@@ -4,10 +4,11 @@ Rails.application.routes.draw do
   # ActionCable
   mount ActionCable.server => "/cable"
 
-  # ── SSO pusat Nathara (Model B final): satu-satunya jalan masuk user ──
+  # ── SSO pusat Nathara (PKCE berkonteks S256): satu-satunya jalan masuk user ──
   # Devise/sessions/registrations/password/2FA/direktori DIMATIKAN TOTAL.
-  # GET sso/login -> redirect murni https://sso.nathara.ac.id/ (+ safeNext /app/*)
-  # POST sso/session -> validasi JWT handoff -> provision -> cookie sesi "uams-sso"
+  # GET sso/login -> 302 berkonteks ke /login IdP (client_id/redirect_uri/scope/
+  #   state/code_challenge S256) + cookie flow "uams-sso-flow" 10 mnt sekali-pakai
+  # POST sso/session -> (modul-2) tukar-code BFF -> provision -> cookie "uams-sso"
   namespace :api do
     namespace :v1 do
       namespace :sso do

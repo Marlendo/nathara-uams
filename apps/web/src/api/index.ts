@@ -1,5 +1,5 @@
 export { apiClient } from './client'
-export { authApi } from './auth'
+export { authApi, safeNext } from './auth'
 export { assetsApi } from './assets'
 export { locationsApi } from './locations'
 export { workOrdersApi, workRequestsApi } from './workOrders'

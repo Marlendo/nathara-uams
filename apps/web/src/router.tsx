@@ -6,6 +6,7 @@ import { PageLoader } from '@/components/shared/PageLoader'
 
 // Eagerly-loaded pages (above-the-fold / entry points)
 import { LoginPage } from '@/pages/auth/LoginPage'
+import { CallbackPage } from '@/pages/auth/CallbackPage'
 import { AcceptInvitePage } from '@/pages/auth/AcceptInvitePage'
 import { ForbiddenPage } from '@/pages/ForbiddenPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
@@ -79,6 +80,8 @@ function Lazy({ children }: { children: React.ReactNode }) {
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
+  // Pulang dari IdP: ?code&state ditukar di BFF (NOL input kredensial).
+  { path: '/auth/callback', element: <CallbackPage /> },
   { path: '/accept-invite', element: <AcceptInvitePage /> },
   { path: '/403', element: <ForbiddenPage /> },
   // Public, no account: report a problem (the QR label's link) and follow it

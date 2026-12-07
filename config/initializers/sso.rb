@@ -1,11 +1,13 @@
-# SSO pusat Nathara — satu-satunya jalan masuk user (Model B final sentral-penuh).
+# SSO pusat Nathara — satu-satunya jalan masuk user (PKCE berkonteks S256).
 #
-# Login user HANYA via https://sso.nathara.ac.id/ (redirect murni, tanpa PKCE
-# per-app, tanpa /api/auth/callback interim). Adapter ini memvalidasi handoff
-# berupa JWT RS256 prod via JWKS resmi, lalu membuat sesi aplikasi sendiri.
+# /login app = SATU tombol -> initiate 302 berkonteks ke IdP
+# (client_id + redirect_uri + scope + state + code_challenge S256), cookie flow
+# "uams-sso-flow" httpOnly 10 mnt sekali-pakai. Callback /auth/callback menukar
+# ?code&state di BFF (modul-2), validasi JWT RS256 via JWKS resmi, lalu sesi app.
 #
-# SEMUA nilai env-driven (SOP §7). Kontrak JWT (iss/aud/nama klaim) = SSOT PM
-# Production. Kosong = fail-closed (503 jujur), DILARANG mengarang di kode.
+# SEMUA nilai env-driven (SOP §7). Kontrak JWT (iss + role/scope exact + exp) =
+# SSOT PM Production. AUD TIDAK dibaca/dicek/diminta (keputusan human FINAL).
+# Kosong = fail-closed (503 jujur), DILARANG mengarang di kode.
 module SsoConfig
   # Guard kanonis (exact-match, case-sensitive, default-deny):
   #   role == 'admin' AND scope == 'UAMS'
@@ -18,13 +20,21 @@ module SsoConfig
   # Cookie sesi aplikasi (signed, httpOnly, Secure + SameSite=Lax).
   SESSION_COOKIE = "uams-sso".freeze
 
+  # OAuth client UAMS di SSO pusat — nilai FINAL human (PM-0002 §8).
+  # registrasi client + redirect_uri = allowlist oleh human; DEV DILARANG
+  # cek/ubah env prod. PKCE S256 via stdlib (OpenSSL/SecureRandom), NOL dep baru.
+  CLIENT_ID = "uams".freeze
+  REDIRECT_URI = "https://uams.nathara.ac.id/auth/callback".freeze
+  AUTHORIZE_SCOPE = "openid profile email".freeze
+  FLOW_COOKIE = "uams-sso-flow".freeze
+  FLOW_TTL = 600 # detik, cookie flow sekali-pakai
+
   # Umur sesi aplikasi: 12 jam, sliding maksimal 24 jam (tunable via env).
   SESSION_TTL = (ENV.fetch("SSO_SESSION_TTL_S", "43200").to_i rescue 43200)
   SESSION_MAX = (ENV.fetch("SSO_SESSION_MAX_S", "86400").to_i rescue 86400)
 
   def self.jwks_url = ENV["SUPABASE_JWKS_URL"].to_s.strip.presence
   def self.jwt_iss = ENV["SUPABASE_JWT_ISS"].to_s.strip.presence
-  def self.jwt_aud = ENV["SUPABASE_JWT_AUD"].to_s.strip.presence
   def self.login_base_url = ENV.fetch("SSO_LOGIN_URL", "https://sso.nathara.ac.id").to_s.strip.chomp("/").presence || "https://sso.nathara.ac.id"
   def self.session_secret = ENV["UAMS_APP_SECRET"].to_s.presence
   def self.jwks_ttl_s = (ENV.fetch("SSO_JWKS_TTL_MS", "600000").to_i / 1000.0).ceil.clamp(60, 3600)
@@ -37,10 +47,10 @@ module SsoConfig
   def self.scope_claim = ENV.fetch("SSO_SCOPE_CLAIM", "scope").to_s.strip.presence || "scope"
 
   def self.missing_vars
-    %w[SUPABASE_JWKS_URL SUPABASE_JWT_ISS SUPABASE_JWT_AUD].select { |k| ENV[k].to_s.strip.empty? }
+    %w[SUPABASE_JWKS_URL SUPABASE_JWT_ISS].select { |k| ENV[k].to_s.strip.empty? }
   end
 
-  # Kontrak JWT belum lengkap -> adapter fail-closed (503 jujur). DILARANG bypass.
+  # Kontrak JWT belum lengkap (AUD tidak dihitung) -> fail-closed (503 jujur). DILARANG bypass.
   def self.configured? = missing_vars.empty?
 
   def self.session_configured? = session_secret.present? && session_secret.length >= 32

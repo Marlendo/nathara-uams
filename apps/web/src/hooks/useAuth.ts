@@ -61,7 +61,7 @@ export function useLogout() {
   })
 }
 
-/** Satu-satunya jalan masuk: redirect murni ke SSO pusat Nathara. */
+/** Satu-satunya jalan masuk: initiate 302 berkonteks (PKCE S256) ke SSO pusat. */
 export function goToSsoLogin(next?: string) {
   window.location.href = authApi.loginUrl(next)
 }
