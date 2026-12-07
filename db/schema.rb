@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_16_124500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -564,6 +564,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_16_124500) do
     t.string "identity_provider"
     t.string "external_id"
     t.datetime "directory_synced_at"
+    t.string "supabase_sub"
+    t.string "sso_role_raw"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["identity_provider", "external_id"], name: "index_users_on_identity", unique: true, where: "(external_id IS NOT NULL)"
     t.index ["invitation_token_digest"], name: "index_users_on_invitation_token_digest", unique: true
@@ -573,6 +575,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_16_124500) do
     t.index ["organization_id", "role"], name: "index_users_on_organization_id_and_role"
     t.index ["organization_id"], name: "index_users_on_organization_id"
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
+    t.index ["supabase_sub"], name: "index_users_on_supabase_sub", unique: true, where: "(supabase_sub IS NOT NULL)"
   end
 
   create_table "vendor_contacts", force: :cascade do |t|

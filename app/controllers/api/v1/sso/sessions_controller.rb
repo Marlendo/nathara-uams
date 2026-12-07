@@ -10,20 +10,20 @@ module Api
       #
       # - GET  /api/v1/sso/login   -> 302 BERKONTEKS ke /login IdP: client_id,
       #     redirect_uri, scope, state, code_challenge S256 + cookie flow sekali-pakai
-      # - POST /api/v1/sso/session -> (modul-1) masih terima {token}; modul-2 mengganti
-      #     menjadi penukar-code BFF {code,state} + KILL Bearer
+      # - POST /api/v1/sso/session -> penukar-code BFF {code,state}: state cookie,
+      #     tukar grant_type=pkce (anon key server-side), JWT JWKS, guard, sesi app
       # - GET  /api/v1/sso/me      -> sesi saat ini (401 bila tanpa/tak valid sesi)
       # - DELETE /api/v1/sso/logout -> hapus sesi app (+ URL logout IdP untuk FE)
       #
       # Validasi JWT = iss exact + role/scope exact + exp/skew, TANPA aud.
       # Kontrak env-driven; kosong = fail-closed 503.
-      class SessionsController < ActionController::API
+      class SessionsController < ActionController::API # rubocop:disable Metrics/ClassLength -- alur SSO (initiate + BFF + guard) sengaja satu pintu
         # API-only tanpa helper cookies bawaan; sesi app "uams-sso" butuh cookies.
         include ActionController::Cookies
 
         # GET /api/v1/sso/login?next=/app/...
         # Initiate 302 BERKONTEKS (SA-0002 Bukti-a). PKCE via stdlib, NOL dep baru.
-        def login
+        def login # rubocop:disable Metrics/MethodLength -- initiate PKCE: konteks + cookie + audit satu alur
           return render_error("SSO belum dikonfigurasi", :service_unavailable, code: "SSO_NOT_CONFIGURED") unless SsoConfig.configured?
           unless SsoConfig.session_configured?
             return render_error("Sesi aplikasi belum dikonfigurasi", :service_unavailable, code: "SSO_SESSION_NOT_CONFIGURED")
@@ -58,43 +58,28 @@ module Api
           render_error(e.message, :service_unavailable, code: "SSO_SESSION_NOT_CONFIGURED")
         end
 
-        # POST /api/v1/sso/session { token: "<jwt handoff>" }
-        # (juga menerima Authorization: Bearer <jwt>)
+        # POST /api/v1/sso/session { code, state } — penukar-code BFF.
+        # Jalur token-langsung lama DIHAPUS total (D-PKCE-2).
         def create
-          unless SsoConfig.configured?
-            return render_error("SSO belum dikonfigurasi", :service_unavailable, code: "SSO_NOT_CONFIGURED")
-          end
-          unless SsoConfig.session_configured?
-            return render_error("Sesi aplikasi belum dikonfigurasi", :service_unavailable, code: "SSO_SESSION_NOT_CONFIGURED")
-          end
+          return unless exchange_ready?
 
-          token = params[:token].to_s.presence || bearer_token
-          begin
-            payload = ::Sso::TokenVerifier.verify!(token)
-          rescue ::Sso::TokenVerifier::NotConfigured => e
-            return render_error(e.message, :service_unavailable, code: "SSO_NOT_CONFIGURED")
-          rescue ::Sso::TokenVerifier::InvalidToken => e
-            Rails.logger.warn("[SSO] handoff ditolak: #{e.message}")
-            return render_error("Login SSO tidak valid", :unauthorized, code: "SSO_INVALID_TOKEN")
-          end
+          code = params[:code].to_s.strip
+          state = params[:state].to_s.strip
+          return render_error("Kode SSO absen", :bad_request, code: "SSO_CODE_MISSING") if code.empty?
+          return render_error("State SSO absen", :bad_request, code: "SSO_STATE_MISSING") if state.empty?
 
-          begin
-            result = ::Sso::Provisioner.call!(payload)
-          rescue ::Sso::Provisioner::Denied => e
-            return render_error("Akun SSO tidak memiliki akses UAMS. Hubungi admin.", :forbidden, code: "SSO_ACCESS_DENIED")
-          rescue ::Sso::Provisioner::Misconfigured => e
-            return render_error(e.message, :service_unavailable, code: "SSO_MISCONFIGURED")
-          rescue ActiveRecord::RecordInvalid => e
-            Rails.logger.warn("[SSO] provision gagal: #{e.record.errors.full_messages.join(', ')}")
-            return render_error("Provision akun gagal", :unprocessable_entity, code: "SSO_PROVISION_FAILED")
-          end
+          flow = validate_flow!(state, code) # read + hapus cookie (sekali-pakai)
+          return if flow.nil?
 
-          ::Sso::Session.issue(cookies, result.user)
-          render json: {
-            success: true,
-            data: { id: result.user.id, email: result.user.email, role: result.user.role,
-                    linked: result.linked, created: result.created }
-          }, status: :ok
+          exchanged = exchange_code!(code, flow["verifier"].to_s)
+          return if exchanged.nil?
+          payload = verify_access_token!(exchanged[:access_token])
+          return if payload.nil?
+          return if sub_mismatch?(exchanged[:sub], payload["sub"])
+          result = provision_sso!(payload)
+          return if result.nil?
+
+          issue_session!(result, flow)
         end
 
         # GET /api/v1/sso/me
@@ -125,8 +110,8 @@ module Api
 
         # safeNext tegas (D-PKCE-3, sinkron dengan FE): HANYA "/app" exact atau
         # prefix "/app/". Tolak /application, /appx, //, http, backslash, scheme.
-        def safe_next
-          nxt = params[:next].to_s.strip
+        def safe_next(candidate = params[:next])
+          nxt = candidate.to_s.strip
           return nil if nxt.empty?
           return nil unless nxt == "/app" || nxt.start_with?("/app/")
           return nil if nxt.start_with?("//") || nxt.include?("\\") || nxt.match?(%r{\A/[a-z]+:}i) || nxt.include?("://")
@@ -137,8 +122,86 @@ module Api
           nxt
         end
 
-        def bearer_token
-          request.headers["Authorization"].to_s.sub(/\ABearer /i, "").presence
+        def exchange_ready?
+          unless SsoConfig.configured?
+            render_error("SSO belum dikonfigurasi", :service_unavailable, code: "SSO_NOT_CONFIGURED")
+            return false
+          end
+          unless SsoConfig.session_configured?
+            render_error("Sesi aplikasi belum dikonfigurasi", :service_unavailable, code: "SSO_SESSION_NOT_CONFIGURED")
+            return false
+          end
+          true
+        end
+
+        def issue_session!(result, flow)
+          ::Sso::Session.issue(cookies, result.user)
+          render json: {
+            success: true,
+            data: { id: result.user.id, email: result.user.email, role: result.user.role,
+                    linked: result.linked, created: result.created,
+                    next: safe_next(flow["next"]) || "/dashboard" }
+          }, status: :ok
+        end
+
+        # State cookie vs state callback. Mismatch/kosong -> 401 SSO_STATE + hapus flow.
+        def validate_flow!(state, code)
+          flow = ::Sso::Flow.consume(cookies)
+          return flow if flow && ActiveSupport::SecurityUtils.secure_compare(flow["state"].to_s, state)
+
+          ::Sso::Flow.clear(cookies)
+          Rails.logger.warn("[SSO] state ditolak code_present=#{code.present?} state_match=false")
+          render_error("State SSO tidak cocok", :unauthorized, code: "SSO_STATE")
+          nil
+        end
+
+        def exchange_code!(code, verifier)
+          ::Sso::CodeExchanger.call!(code: code, verifier: verifier)
+        rescue ::Sso::CodeExchanger::NotConfigured => e
+          render_error(e.message, :service_unavailable, code: "SSO_TOKEN_NOT_CONFIGURED")
+          nil
+        rescue ::Sso::CodeExchanger::ExchangeFailed => e
+          # Hanya status + boolean: code/verifier/token TIDAK pernah di-log.
+          Rails.logger.warn("[SSO] tukar-code gagal http_status=#{e.status || 'n/a'} code_present=#{code.present?}")
+          render_error("Penukaran kode SSO gagal", :unauthorized, code: "SSO_EXCHANGE_FAILED")
+          nil
+        end
+
+        def verify_access_token!(token)
+          ::Sso::TokenVerifier.verify!(token)
+        rescue ::Sso::TokenVerifier::NotConfigured => e
+          render_error(e.message, :service_unavailable, code: "SSO_NOT_CONFIGURED")
+          nil
+        rescue ::Sso::TokenVerifier::InvalidToken => e
+          Rails.logger.warn("[SSO] JWT tukar-code ditolak: #{e.message}")
+          render_error("Login SSO tidak valid", :unauthorized, code: "SSO_INVALID_TOKEN")
+          nil
+        end
+
+        # sub hasil exchange HARUS sama dengan sub JWT (anti mix-up).
+        def sub_mismatch?(exchange_sub, jwt_sub)
+          left = exchange_sub.to_s.strip
+          right = jwt_sub.to_s.strip
+          return false if left.present? && right.present? && ActiveSupport::SecurityUtils.secure_compare(left, right)
+
+          Rails.logger.warn("[SSO] sub mismatch exchange_present=#{left.present?} jwt_present=#{right.present?}")
+          render_error("Identitas SSO tidak cocok", :unauthorized, code: "SSO_SUB_MISMATCH")
+          true
+        end
+
+        def provision_sso!(payload)
+          ::Sso::Provisioner.call!(payload)
+        rescue ::Sso::Provisioner::Denied
+          Rails.logger.warn("[SSO] sso.login.denied sub_present=#{payload['sub'].to_s.present?}")
+          render_error("Akun SSO tidak memiliki akses UAMS. Hubungi admin.", :forbidden, code: "SSO_ACCESS_DENIED")
+          nil
+        rescue ::Sso::Provisioner::Misconfigured => e
+          render_error(e.message, :service_unavailable, code: "SSO_MISCONFIGURED")
+          nil
+        rescue ActiveRecord::RecordInvalid => e
+          Rails.logger.warn("[SSO] provision gagal: #{e.record.errors.full_messages.join(', ')}")
+          render_error("Provision akun gagal", :unprocessable_entity, code: "SSO_PROVISION_FAILED")
+          nil
         end
 
         def current_sso_session

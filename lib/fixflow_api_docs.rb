@@ -40,7 +40,8 @@ module FixflowApiDocs
     Every endpoint of the API, written from the server's routes by `rails docs:api` (do not edit this page by hand).
     How to sign in, what answers look like and what the limits are is on the [API](api.md) page. In the paths, `:id` and
     the like stand for a value, and `:format` is left out. Live updates are a WebSocket at `/cable`. Sign-in is SSO-only:
-    `GET /api/v1/sso/login` (302 murni ke portal SSO), `POST /api/v1/sso/session` (handoff JWT), `GET /api/v1/sso/me`
+    `GET /api/v1/sso/login` (302 berkonteks ke SSO pusat, PKCE S256), `POST /api/v1/sso/session`
+    (tukar `{code, state}` di BFF; JWT diverifikasi via JWKS, tanpa aud), `GET /api/v1/sso/me`
     and `DELETE /api/v1/sso/logout`. Local password/two-factor/directory routes are REMOVED (see kill-list SSO).
 
     The **Stability** column says what [version 1.0 promises](stability.md): **Stable** endpoints (the public API under

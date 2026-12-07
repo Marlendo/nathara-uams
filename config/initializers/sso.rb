@@ -35,6 +35,11 @@ module SsoConfig
 
   def self.jwks_url = ENV["SUPABASE_JWKS_URL"].to_s.strip.presence
   def self.jwt_iss = ENV["SUPABASE_JWT_ISS"].to_s.strip.presence
+  # URL tukar-code exact = [BUTUH-PM-PROD] via file VPS. App menambahkan
+  # ?grant_type=pkce. DEV DILARANG hardcode/tebak endpoint; kosong = fail-closed.
+  def self.token_url = ENV["SSO_TOKEN_URL"].to_s.strip.presence
+  # anon/publishable key prod via file VPS 600 (kustodi DevOps). service_role DILARANG.
+  def self.anon_key = ENV["SUPABASE_ANON_KEY"].to_s.strip.presence
   def self.login_base_url = ENV.fetch("SSO_LOGIN_URL", "https://sso.nathara.ac.id").to_s.strip.chomp("/").presence || "https://sso.nathara.ac.id"
   def self.session_secret = ENV["UAMS_APP_SECRET"].to_s.presence
   def self.jwks_ttl_s = (ENV.fetch("SSO_JWKS_TTL_MS", "600000").to_i / 1000.0).ceil.clamp(60, 3600)

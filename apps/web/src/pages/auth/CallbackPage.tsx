@@ -35,11 +35,12 @@ export function CallbackPage() {
     let cancelled = false
     authApi
       .createSession(code, state)
-      .then(() => authApi.me())
-      .then((user) => {
+      .then((result) => authApi.me().then((user) => ({ user, next: result.next })))
+      .then(({ user, next }) => {
         if (cancelled) return
         setAuth(user)
-        navigate(safeNext(params.get('next')) ?? '/dashboard', { replace: true })
+        // next dari BFF (sudah lewat safeNext BE) dicek ulang di FE defense-in-depth.
+        navigate(safeNext(next) ?? safeNext(params.get('next')) ?? '/dashboard', { replace: true })
       })
       .catch((err: { response?: { status?: number } }) => {
         if (cancelled) return

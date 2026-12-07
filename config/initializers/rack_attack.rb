@@ -32,8 +32,8 @@ class Rack::Attack
     req.ip if Rack::Attack.route_path(req).start_with?("/api/v1/open/")
   end
 
-  # SSO handoff validation: 20 attempts / 1 min per IP (JWT handoff dari SSO pusat).
-  throttle("api/sso/session", limit: 20, period: 1.minute) do |req|
+  # Penukar-code SSO: 10 attempts / 1 min per IP (brute-force code/state ditahan).
+  throttle("api/sso/session", limit: 10, period: 1.minute) do |req|
     req.ip if Rack::Attack.route_path(req) == "/api/v1/sso/session" && req.post?
   end
 

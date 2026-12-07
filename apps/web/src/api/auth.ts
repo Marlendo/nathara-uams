@@ -32,7 +32,7 @@ export const authApi = {
    * pernah disimpan di JS. Nilai code/state TIDAK dicatat di log.
    */
   createSession: (code: string, state: string) =>
-    apiClient.post<{ success: boolean; data: { id: number; email: string; role: string; linked: boolean; created: boolean } }>(
+    apiClient.post<{ success: boolean; data: { id: number; email: string; role: string; linked: boolean; created: boolean; next?: string } }>(
       '/sso/session', { code, state },
     ).then((r) => r.data.data),
 

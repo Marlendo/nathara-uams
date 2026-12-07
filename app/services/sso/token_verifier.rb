@@ -2,7 +2,7 @@ require "net/http"
 require "uri"
 
 module Sso
-  # Verifikasi JWT handoff RS256 prod via JWKS resmi (env-driven, fail-closed).
+  # Verifikasi JWT akses hasil penukaran code RS256 via JWKS resmi (env-driven, fail-closed).
   #
   # - Hanya cache KUNCI (TTL default 10 menit, tunable SSO_JWKS_TTL_MS).
   #   DILARANG cache decision user: tiap request verifikasi signature+expiry sendiri.

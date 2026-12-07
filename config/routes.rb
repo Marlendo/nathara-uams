@@ -8,7 +8,7 @@ Rails.application.routes.draw do
   # Devise/sessions/registrations/password/2FA/direktori DIMATIKAN TOTAL.
   # GET sso/login -> 302 berkonteks ke /login IdP (client_id/redirect_uri/scope/
   #   state/code_challenge S256) + cookie flow "uams-sso-flow" 10 mnt sekali-pakai
-  # POST sso/session -> (modul-2) tukar-code BFF -> provision -> cookie "uams-sso"
+  # POST sso/session -> penukar-code BFF {code,state} -> provision -> cookie "uams-sso"
   namespace :api do
     namespace :v1 do
       namespace :sso do
