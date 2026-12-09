@@ -71,11 +71,12 @@ describe('VendorsPage', () => {
     expect(screen.getByText('2 in the list')).toBeInTheDocument()
   })
 
-  it('searches by name as you type', async () => {
+  it('searches by name when Cari is pressed, not on every keystroke', async () => {
     renderPage()
     await screen.findByRole('button', { name: 'Acme Electric' })
 
     await userEvent.type(screen.getByLabelText('Search vendors'), 'chill')
+    await userEvent.click(screen.getByRole('button', { name: 'Search' }))
 
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Acme Electric' })).not.toBeInTheDocument())
     expect(screen.getByRole('button', { name: 'Chill Co' })).toBeInTheDocument()

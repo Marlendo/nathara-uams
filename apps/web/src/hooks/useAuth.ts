@@ -3,13 +3,14 @@ import type { AxiosError } from 'axios'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { authApi } from '@/api'
-import { useAuthStore } from '@/stores/authStore'
+import { useAuthHydrated, useAuthStore } from '@/stores/authStore'
 import { queryClient } from '@/lib/queryClient'
 import { t } from '@/i18n'
 
-/** Profil sesi SSO saat ini (cookie "uams-sso"). 401 = belum login. */
+/** Profil sesi SSO saat ini (cookie "uams-sso"). Fetch HANYA pasca-hidrasi persist. */
 export function useCurrentUser() {
-  const { setAuth, clearAuth } = useAuthStore()
+  const setAuth = useAuthStore((state) => state.setAuth)
+  const hasHydrated = useAuthHydrated()
   return useQuery({
     queryKey: ['me'],
     queryFn: () =>
@@ -17,6 +18,7 @@ export function useCurrentUser() {
         setAuth(user)
         return user
       }),
+    enabled: hasHydrated,
     retry: false,
   })
 }

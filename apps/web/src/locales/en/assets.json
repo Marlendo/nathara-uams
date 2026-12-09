@@ -190,6 +190,7 @@
       "deselect_all": "Deselect all",
       "delete_selected": "Delete selected",
       "no_match": "No assets match your filters",
+      "load_failed": "The assets could not be loaded",
       "no_assets": "No assets yet",
       "try_adjusting": "Try adjusting or clearing your filters.",
       "add_first": "Add your first asset to start tracking maintenance.",

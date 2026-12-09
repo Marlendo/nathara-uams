@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import type { AxiosError } from 'axios'
 import { toast } from 'sonner'
 import { partsApi } from '@/api/parts'
+import { stableListKey } from '@/hooks/useListSearch'
 import { t } from '@/i18n'
 
 /** The part catalog, optionally narrowed by name or SKU. */
@@ -18,7 +19,7 @@ export function useParts(search = '', enabled = true) {
 /** One page of the catalog for the parts screen, with the paging details. */
 export function useCatalog(params: { search: string; lowStock: boolean; page: number }) {
   return useQuery({
-    queryKey: ['parts', 'catalog', params],
+    queryKey: stableListKey(['parts', 'catalog'], params),
     queryFn: () =>
       partsApi
         .list({ search: params.search || undefined, low_stock: params.lowStock || undefined, page: params.page })

@@ -4,12 +4,13 @@ import { toast } from 'sonner'
 import { vendorsApi, type VendorContactInput, type VendorInput, type VendorListParams } from '@/api/vendors'
 import { workOrdersApi } from '@/api/workOrders'
 import { WO_KEY } from '@/hooks/useWorkOrders'
+import { stableListKey } from '@/hooks/useListSearch'
 import { t } from '@/i18n'
 
 /** One page of the vendor list, with the categories in use (for the filter) and the paging details. */
 export function useVendorList(params: VendorListParams) {
   return useQuery({
-    queryKey: ['vendors', 'list', params],
+    queryKey: stableListKey(['vendors', 'list'], params),
     queryFn: () => vendorsApi.list(params).then((r) => r.data),
     placeholderData: keepPreviousData,
   })

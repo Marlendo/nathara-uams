@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { Download, Search } from 'lucide-react'
 import { toast } from 'sonner'
@@ -11,16 +11,9 @@ import { isAxiosError } from 'axios'
 import { triggerDownload } from '@/services/exportService'
 import { backupSummary, changedFields, describeAction, RECORD_TYPES, removalSummary, roleChange, VERBS } from '@/lib/auditText'
 import { formatDateTime } from '@/lib/localeFormat'
-
-/** The text, once it has stopped changing for a moment, so typing does not ask the server for every letter. */
-function useSettled(value: string, ms = 300) {
-  const [settled, setSettled] = useState(value)
-  useEffect(() => {
-    const timer = setTimeout(() => setSettled(value), ms)
-    return () => clearTimeout(timer)
-  }, [value, ms])
-  return settled
-}
+import { t } from '@/i18n'
+import { rateLimitInfo, useListSearch } from '@/hooks/useListSearch'
+import { ListFetchError } from '@/components/ui/ListFetchError'
 
 const FIELD = 'h-9 w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 text-sm'
 
@@ -53,7 +46,8 @@ function Details({ line }: { line: AuditLine }) {
 export function AuditLogPage() {
   const { user } = useAuthStore()
   const [person, setPerson] = useState('')
-  const [search, setSearch] = useState('')
+  const [appliedPerson, setAppliedPerson] = useState('')
+  const listSearch = useListSearch()
   const [recordType, setRecordType] = useState('')
   const [verb, setVerb] = useState('')
   const [from, setFrom] = useState('')
@@ -61,7 +55,8 @@ export function AuditLogPage() {
   const [page, setPage] = useState(1)
   const [exporting, setExporting] = useState(false)
 
-  const filters: AuditFilters = { person: useSettled(person), q: useSettled(search), resource_type: recordType, verb, from, to }
+  const filters: AuditFilters = { person: appliedPerson, q: listSearch.applied, resource_type: recordType, verb, from, to }
+  const applySearch = () => { setAppliedPerson(person); listSearch.submit(); setPage(1) }
   // A new search starts at the first page.
   const filterKey = JSON.stringify(filters)
   const [shownFor, setShownFor] = useState(filterKey)
@@ -70,12 +65,13 @@ export function AuditLogPage() {
     setPage(1)
   }
 
-  const { data, isLoading, isError, isFetching } = useQuery({
+  const { data, isLoading, isError, isFetching, error, refetch } = useQuery({
     queryKey: ['audit_log', filterKey, page],
     queryFn: () => auditApi.list(filters, page),
     placeholderData: keepPreviousData,
     enabled: user?.role === 'admin',
   })
+  const rateLimit = rateLimitInfo(error)
 
   if (user?.role !== 'admin') {
     return (
@@ -126,12 +122,14 @@ export function AuditLogPage() {
             <div className="relative">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500 dark:text-gray-400" aria-hidden="true" />
               <input type="text" aria-label="Person" placeholder="Person (name or email)" value={person}
-                onChange={(e) => setPerson(e.target.value)} className={`${FIELD} pl-8`} />
+                onChange={(e) => setPerson(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') applySearch() }} className={`${FIELD} pl-8`} />
             </div>
             <div className="relative">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500 dark:text-gray-400" aria-hidden="true" />
-              <input type="text" aria-label="Record" placeholder="Record name (a work order, asset…)" value={search}
-                onChange={(e) => setSearch(e.target.value)} className={`${FIELD} pl-8`} />
+              <input type="text" aria-label="Record" placeholder="Record name (a work order, asset…)" value={listSearch.input}
+                onChange={(e) => listSearch.setInput(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') applySearch() }} className={`${FIELD} pl-8`} />
             </div>
             <select aria-label="Kind of record" value={recordType} onChange={(e) => setRecordType(e.target.value)} className={FIELD}>
               <option value="">Every kind of record</option>
@@ -148,14 +146,19 @@ export function AuditLogPage() {
               To <input type="date" aria-label="To date" value={to} onChange={(e) => setTo(e.target.value)} className={FIELD} />
             </label>
           </div>
+          <div className="mt-3 flex justify-end">
+            <Button size="sm" onClick={applySearch}>{t('common.actions.search')}</Button>
+          </div>
         </CardContent>
       </Card>
 
-      {isError && (
+      {isError && (rateLimit.limited ? (
+        <ListFetchError retryAfter={rateLimit.retryAfter} onRetry={() => refetch()} />
+      ) : (
         <p role="alert" className="rounded-lg bg-red-50 p-4 text-sm text-red-700 dark:bg-red-900/20 dark:text-red-300">
           The audit log could not be loaded. Try again in a moment.
         </p>
-      )}
+      ))}
 
       <Card>
         <CardContent className="p-0">

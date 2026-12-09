@@ -190,6 +190,7 @@
       "deselect_all": "Deseleccionar todo",
       "delete_selected": "Eliminar seleccionados",
       "no_match": "Ningún activo coincide con tus filtros",
+      "load_failed": "No se pudieron cargar los activos",
       "no_assets": "Aún no hay activos",
       "try_adjusting": "Prueba a ajustar o borrar los filtros.",
       "add_first": "Añade tu primer activo para empezar a hacer seguimiento del mantenimiento.",

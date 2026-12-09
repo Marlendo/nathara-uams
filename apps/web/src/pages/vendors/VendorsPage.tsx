@@ -9,7 +9,8 @@ import { Skeleton } from '@/components/ui/Skeleton'
 import { VendorFormModal } from '@/components/vendors/VendorFormModal'
 import { VendorDetailModal } from '@/components/vendors/VendorDetailModal'
 import { useDeleteVendor, useVendorList } from '@/hooks/useVendors'
-import { useDebouncedValue } from '@/hooks/useParts'
+import { rateLimitInfo, useListSearch } from '@/hooks/useListSearch'
+import { ListFetchError } from '@/components/ui/ListFetchError'
 import { useAuthStore } from '@/stores/authStore'
 import type { Vendor } from '@/types'
 
@@ -23,16 +24,16 @@ export function VendorsPage() {
   const canManage = role === 'admin' || role === 'manager'
   const canDelete = role === 'admin'
 
-  const [search, setSearch] = useState('')
+  const listSearch = useListSearch()
+  const search = listSearch.input
   const [category, setCategory] = useState('')
   const [status, setStatus] = useState<'' | 'active' | 'inactive'>('')
   const [page, setPage] = useState(1)
   const [viewing, setViewing] = useState<Vendor | null>(null)
   const [editing, setEditing] = useState<Vendor | 'new' | null>(null)
 
-  const debounced = useDebouncedValue(search, 300)
-  const { data, isLoading, isError, refetch } = useVendorList({
-    search: debounced || undefined,
+  const { data, isLoading, isError, error, refetch } = useVendorList({
+    search: listSearch.applied || undefined,
     category: category || undefined,
     active: status === '' ? undefined : status === 'active',
     page,
@@ -41,7 +42,8 @@ export function VendorsPage() {
 
   const vendors = data?.vendors ?? []
   const meta = data?.meta
-  const filtered = debounced !== '' || category !== '' || status !== ''
+  const filtered = listSearch.applied !== '' || category !== '' || status !== ''
+  const rateLimit = rateLimitInfo(error)
 
   const remove = (vendor: Vendor) => {
     if (!confirm(t('vendors.page.confirm_delete', { name: vendor.name }))) return
@@ -62,11 +64,13 @@ export function VendorsPage() {
           <input
             type="search"
             value={search}
-            onChange={(e) => { setSearch(e.target.value); setPage(1) }}
+            onChange={(e) => listSearch.setInput(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') { listSearch.submit(); setPage(1) } }}
             placeholder={t('vendors.page.search_placeholder')}
             aria-label={t('vendors.page.search_aria')}
             className="h-9 w-full rounded-md border border-gray-300 bg-white pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
           />
+          <Button size="sm" onClick={() => { listSearch.submit(); setPage(1) }}>{t('common.actions.search')}</Button>
         </div>
         <select aria-label={t('vendors.page.category_aria')} value={category} onChange={(e) => { setCategory(e.target.value); setPage(1) }} className={selectClass}>
           <option value="">{t('vendors.page.all_categories')}</option>
@@ -85,7 +89,11 @@ export function VendorsPage() {
       {isLoading ? (
         <div className="space-y-2">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}</div>
       ) : isError ? (
-        <EmptyState icon={Building2} title={t('vendors.page.load_failed')} action={{ label: t('common.actions.retry'), onClick: () => refetch() }} />
+        rateLimit.limited ? (
+          <ListFetchError retryAfter={rateLimit.retryAfter} onRetry={() => refetch()} />
+        ) : (
+          <EmptyState icon={Building2} title={t('vendors.page.load_failed')} action={{ label: t('common.actions.retry'), onClick: () => refetch() }} />
+        )
       ) : vendors.length === 0 ? (
         <EmptyState
           icon={Building2}

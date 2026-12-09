@@ -111,11 +111,12 @@ describe('PartsPage', () => {
     await waitFor(() => expect(body).toEqual({ purchase_order: { reason: 'Drive chain is running low', notes: null }, lines: [{ part_id: 2, quantity: 3 }] }))
   })
 
-  it('searches by name as you type', async () => {
+  it('searches by name when Cari is pressed, not on every keystroke', async () => {
     renderPage()
     await screen.findByText('Hydraulic seal')
 
     await userEvent.type(screen.getByLabelText('Search parts'), 'chain')
+    await userEvent.click(screen.getByRole('button', { name: 'Search' }))
 
     await waitFor(() => expect(screen.queryByText('Hydraulic seal')).not.toBeInTheDocument())
     expect(screen.getByText('Drive chain')).toBeInTheDocument()

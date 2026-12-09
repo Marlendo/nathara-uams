@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useCallback } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Package, Plus, LayoutGrid, List, MoreVertical, Eye, Pencil, Printer, QrCode, Trash2, Upload } from 'lucide-react'
@@ -16,21 +16,14 @@ import { LocationBreadcrumb } from '@/components/shared/LocationBreadcrumb'
 import { useAssets, useDeleteAsset } from '@/hooks/useAssets'
 import { useLocations } from '@/hooks/useLocations'
 import { labelQuery } from '@/lib/labelSheet'
+import { rateLimitInfo, useListSearch } from '@/hooks/useListSearch'
+import { ListFetchError } from '@/components/ui/ListFetchError'
 import { useAuthStore } from '@/stores/authStore'
 import type { Asset } from '@/types'
 
 type ViewMode = 'table' | 'grid'
 
 const STORAGE_KEY = 'fixflow-assets-view'
-
-function useDebounce<T>(value: T, delay: number): T {
-  const [debounced, setDebounced] = useState(value)
-  useEffect(() => {
-    const timer = setTimeout(() => setDebounced(value), delay)
-    return () => clearTimeout(timer)
-  }, [value, delay])
-  return debounced
-}
 
 export function AssetsListPage() {
   const { t } = useTranslation()
@@ -51,12 +44,12 @@ export function AssetsListPage() {
   const [selected, setSelected] = useState<Set<number>>(new Set())
   const [page, setPage] = useState(1)
 
-  const debouncedSearch = useDebounce(filters.search, 300)
+  const listSearch = useListSearch(searchParams.get('search') ?? '')
 
-  const { data, isLoading } = useAssets({
+  const { data, isLoading, isError, error, refetch } = useAssets({
     page,
     per_page: 25,
-    search: debouncedSearch || undefined,
+    search: listSearch.applied || undefined,
     status: filters.status || undefined,
     location_id: filters.location_id ?? undefined,
   })
@@ -95,7 +88,8 @@ export function AssetsListPage() {
     await deleteMutation.mutateAsync(asset.id)
   }
 
-  const isFiltered = filters.search !== '' || filters.status !== '' || filters.location_id != null
+  const isFiltered = listSearch.applied !== '' || filters.status !== '' || filters.location_id != null
+  const rateLimit = rateLimitInfo(error)
 
   return (
     <div className="space-y-4">
@@ -106,7 +100,7 @@ export function AssetsListPage() {
           <div className="flex gap-2">
             {canManage && (
               <>
-                <Button variant="outline" size="sm" onClick={() => navigate(`/assets/print-labels${labelQuery(filters)}`)}>
+                <Button variant="outline" size="sm" onClick={() => navigate(`/assets/print-labels${labelQuery({ ...filters, search: listSearch.applied })}`)}>
                   <Printer className="h-4 w-4" />
                   {t('assets.list.print_labels')}
                 </Button>
@@ -125,13 +119,19 @@ export function AssetsListPage() {
       />
 
       {/* Filters */}
-      <div className="rounded-lg border border-gray-200 bg-white p-3 dark:border-gray-700 dark:bg-gray-800">
+      <div
+        className="rounded-lg border border-gray-200 bg-white p-3 dark:border-gray-700 dark:bg-gray-800"
+        onKeyDown={(event) => { if (event.key === 'Enter') { listSearch.submit(filters.search); setPage(1) } }}
+      >
         <AssetFilters
           filters={filters}
           onChange={(f) => { setFilters(f); setPage(1) }}
           locations={locations}
           totalCount={pagination?.count}
         />
+        <div className="mt-2 flex justify-end">
+          <Button size="sm" onClick={() => { listSearch.submit(filters.search); setPage(1) }}>{t('common.actions.search')}</Button>
+        </div>
       </div>
 
       {/* View toggle */}
@@ -203,6 +203,12 @@ export function AssetsListPage() {
             ))}
           </div>
         )
+      ) : isError ? (
+        rateLimit.limited ? (
+          <ListFetchError retryAfter={rateLimit.retryAfter} onRetry={() => refetch()} />
+        ) : (
+          <EmptyState icon={Package} title={t('assets.list.load_failed')} action={{ label: t('common.actions.retry'), onClick: () => refetch() }} />
+        )
       ) : assets.length === 0 ? (
         <EmptyState
           icon={Package}
@@ -210,7 +216,7 @@ export function AssetsListPage() {
           description={isFiltered ? t('assets.list.try_adjusting') : t('assets.list.add_first')}
           action={
             isFiltered
-              ? { label: t('assets.list.clear_filters'), onClick: () => setFilters({ search: '', status: '', location_id: null }) }
+              ? { label: t('assets.list.clear_filters'), onClick: () => { setFilters({ search: '', status: '', location_id: null }); listSearch.clear() } }
               : canManage
               ? { label: t('assets.list.add_asset'), onClick: () => navigate('/assets/new') }
               : undefined

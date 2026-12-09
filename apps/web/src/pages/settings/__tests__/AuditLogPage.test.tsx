@@ -115,6 +115,7 @@ describe('AuditLogPage', () => {
     await user.type(screen.getByLabelText('Record'), 'pump')
     await user.type(screen.getByLabelText('From date'), '2026-10-01')
     await user.type(screen.getByLabelText('To date'), '2026-10-16')
+    await user.click(screen.getByRole('button', { name: 'Search' }))
     await waitFor(() => {
       expect(Object.fromEntries(last())).toEqual({
         page: '1', person: 'alice', q: 'pump', resource_type: 'Asset', verb: 'updated', from: '2026-10-01', to: '2026-10-16',
@@ -128,6 +129,7 @@ describe('AuditLogPage', () => {
     await screen.findByText('Pump')
     const before = asked.length
     await user.type(screen.getByLabelText('Person'), 'alice')
+    await user.click(screen.getByRole('button', { name: 'Search' }))
     await waitFor(() => expect(last().get('person')).toBe('alice'))
     expect(asked.length - before).toBeLessThanOrEqual(2)
   })

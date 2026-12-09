@@ -11,7 +11,9 @@ import { PartFormModal } from '@/components/parts/PartFormModal'
 import { StockAdjustModal } from '@/components/parts/StockAdjustModal'
 import { PartsForecast } from '@/components/parts/PartsForecast'
 import { PurchaseRequestModal } from '@/components/purchasing/PurchaseRequestModal'
-import { useCatalog, useDebouncedValue, useDeletePart } from '@/hooks/useParts'
+import { useCatalog, useDeletePart } from '@/hooks/useParts'
+import { rateLimitInfo, useListSearch } from '@/hooks/useListSearch'
+import { ListFetchError } from '@/components/ui/ListFetchError'
 import { useAuthStore } from '@/stores/authStore'
 import { activeFields, useCustomFields } from '@/hooks/useCustomFields'
 import { shownValue } from '@/lib/customFields'
@@ -32,22 +34,23 @@ export function PartsPage() {
   const canManage = role === 'admin' || role === 'manager'
   const canDelete = role === 'admin'
 
-  const [search, setSearch] = useState('')
+  const listSearch = useListSearch()
+  const search = listSearch.input
   const [lowOnly, setLowOnly] = useState(false)
   const [page, setPage] = useState(1)
   const [editing, setEditing] = useState<Part | 'new' | null>(null)
   const [adjusting, setAdjusting] = useState<Part | null>(null)
   const [requesting, setRequesting] = useState<Part | null>(null)
 
-  const debounced = useDebouncedValue(search, 300)
-  const { data, isLoading, isError, refetch } = useCatalog({ search: debounced, lowStock: lowOnly, page })
+  const { data, isLoading, isError, error, refetch } = useCatalog({ search: listSearch.applied, lowStock: lowOnly, page })
   const deletePart = useDeletePart()
   const { data: customFields } = useCustomFields('part')
   const listFields = activeFields(customFields).filter((field) => field.in_list)
 
   const parts = data?.parts ?? []
   const meta = data?.meta
-  const filtered = debounced !== '' || lowOnly
+  const filtered = listSearch.applied !== '' || lowOnly
+  const rateLimit = rateLimitInfo(error)
 
   const remove = (part: Part) => {
     if (!confirm(t('parts.page.confirm_delete', { name: part.name }))) return
@@ -77,11 +80,13 @@ export function PartsPage() {
           <input
             type="search"
             value={search}
-            onChange={(e) => { setSearch(e.target.value); setPage(1) }}
+            onChange={(e) => listSearch.setInput(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') { listSearch.submit(); setPage(1) } }}
             placeholder={t('parts.page.search_placeholder')}
             aria-label={t('parts.page.search_aria')}
             className="h-9 w-full rounded-md border border-gray-300 bg-white pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
           />
+          <Button size="sm" onClick={() => { listSearch.submit(); setPage(1) }}>{t('common.actions.search')}</Button>
         </div>
         <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
           <input
@@ -97,14 +102,18 @@ export function PartsPage() {
       {isLoading ? (
         <div className="space-y-2">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}</div>
       ) : isError ? (
-        <EmptyState icon={Boxes} title={t('parts.page.load_failed')} action={{ label: t('common.actions.retry'), onClick: () => refetch() }} />
+        rateLimit.limited ? (
+          <ListFetchError retryAfter={rateLimit.retryAfter} onRetry={() => refetch()} />
+        ) : (
+          <EmptyState icon={Boxes} title={t('parts.page.load_failed')} action={{ label: t('common.actions.retry'), onClick: () => refetch() }} />
+        )
       ) : parts.length === 0 ? (
         <EmptyState
           icon={Boxes}
           title={filtered ? t('parts.page.no_match') : t('parts.page.no_parts')}
           description={
             filtered
-              ? lowOnly && debounced === '' ? t('parts.page.nothing_low') : t('parts.page.try_different')
+              ? lowOnly && listSearch.applied === '' ? t('parts.page.nothing_low') : t('parts.page.try_different')
               : canManage ? t('parts.page.empty_manager') : t('parts.page.empty_other')
           }
           action={!filtered && canManage ? { label: t('parts.page.add'), onClick: () => setEditing('new') } : undefined}

@@ -10,13 +10,14 @@ import { isNetworkError } from '@/lib/offlineSync'
 import { fileStore } from '@/lib/fileStore'
 import { prepareUpload } from '@/lib/imagePrep'
 import { useAuthStore } from '@/stores/authStore'
+import { stableListKey } from '@/hooks/useListSearch'
 import type { WorkOrder, WorkOrderComment } from '@/types'
 
 export const WO_KEY = ['work_orders'] as const
 
 export function useWorkOrders(params?: Record<string, unknown>) {
   const query = useQuery({
-    queryKey: [...WO_KEY, params],
+    queryKey: stableListKey(WO_KEY, params),
     queryFn: () => workOrdersApi.list(params).then((r) => r.data),
   })
   const pending = usePendingActions()

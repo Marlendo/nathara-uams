@@ -1,5 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
-import { useAuthStore } from '@/stores/authStore'
+import { useAuthHydrated, useAuthStore } from '@/stores/authStore'
 import { safeNext } from '@/api'
 import type { Role } from '@/types'
 
@@ -11,7 +11,11 @@ interface ProtectedRouteProps {
 // peran tidak diizinkan -> /403. Guard final selalu di API (admin/UAMS).
 export function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
   const { isAuthenticated, user } = useAuthStore()
+  const hasHydrated = useAuthHydrated()
   const location = useLocation()
+
+  // Jangan ambil keputusan dari cache yang belum ter-hydrate (bounce /login kilat).
+  if (!hasHydrated) return null
 
   if (!isAuthenticated) {
     const path = safeNext(location.pathname)

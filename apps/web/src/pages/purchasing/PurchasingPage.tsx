@@ -9,7 +9,8 @@ import { PurchaseStatusBadge } from '@/components/purchasing/PurchaseStatusBadge
 import { PurchaseRequestModal } from '@/components/purchasing/PurchaseRequestModal'
 import { PurchaseOrderModal } from '@/components/purchasing/PurchaseOrderModal'
 import { usePurchaseOrderList } from '@/hooks/usePurchaseOrders'
-import { useDebouncedValue } from '@/hooks/useParts'
+import { rateLimitInfo, useListSearch } from '@/hooks/useListSearch'
+import { ListFetchError } from '@/components/ui/ListFetchError'
 import { useAuthStore } from '@/stores/authStore'
 import { formatDate, formatMoney } from '@/lib/localeFormat'
 import type { PurchaseOrderStatus } from '@/types'
@@ -29,18 +30,18 @@ export function PurchasingPage() {
   const canManage = user?.role === 'admin' || user?.role === 'manager'
 
   const [tab, setTab] = useState(0)
-  const [search, setSearch] = useState('')
+  const listSearch = useListSearch()
   const [page, setPage] = useState(1)
   const [asking, setAsking] = useState(false)
   const [viewing, setViewing] = useState<number | null>(null)
 
-  const debounced = useDebouncedValue(search, 300)
-  const { data, isLoading, isError, refetch } = usePurchaseOrderList({ status: TABS[tab].statuses, search: debounced || undefined, page })
+  const { data, isLoading, isError, error, refetch } = usePurchaseOrderList({ status: TABS[tab].statuses, search: listSearch.applied || undefined, page })
 
   const orders = data?.purchase_orders ?? []
   const meta = data?.meta
   const waiting = data?.waiting_for_approval ?? 0
-  const filtered = debounced !== '' || tab !== 0
+  const filtered = listSearch.applied !== '' || tab !== 0
+  const rateLimit = rateLimitInfo(error)
 
   return (
     <div className="space-y-4">
@@ -66,17 +67,23 @@ export function PurchasingPage() {
         <div className="relative min-w-[200px] flex-1">
           <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-gray-500 dark:text-gray-400" />
           <input
-            type="search" value={search} aria-label={t('purchasing.page.search_aria')} placeholder={t('purchasing.page.search_placeholder')}
-            onChange={(e) => { setSearch(e.target.value); setPage(1) }}
+            type="search" value={listSearch.input} aria-label={t('purchasing.page.search_aria')} placeholder={t('purchasing.page.search_placeholder')}
+            onChange={(e) => listSearch.setInput(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') { listSearch.submit(); setPage(1) } }}
             className="h-9 w-full rounded-md border border-gray-300 bg-white pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
           />
+          <Button size="sm" onClick={() => { listSearch.submit(); setPage(1) }}>{t('common.actions.search')}</Button>
         </div>
       </div>
 
       {isLoading ? (
         <div className="space-y-2">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}</div>
       ) : isError ? (
-        <EmptyState icon={ShoppingCart} title={t('purchasing.page.load_failed')} action={{ label: t('common.actions.retry'), onClick: () => refetch() }} />
+        rateLimit.limited ? (
+          <ListFetchError retryAfter={rateLimit.retryAfter} onRetry={() => refetch()} />
+        ) : (
+          <EmptyState icon={ShoppingCart} title={t('purchasing.page.load_failed')} action={{ label: t('common.actions.retry'), onClick: () => refetch() }} />
+        )
       ) : orders.length === 0 ? (
         <EmptyState
           icon={ShoppingCart}

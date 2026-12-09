@@ -2,12 +2,13 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import type { AxiosError } from 'axios'
 import { toast } from 'sonner'
 import { purchaseOrdersApi, type PurchaseLineInput, type PurchaseOrderInput, type PurchaseOrderListParams } from '@/api/purchaseOrders'
+import { stableListKey } from '@/hooks/useListSearch'
 import { t } from '@/i18n'
 
 /** One page of the purchase requests and orders, with how many are waiting for a decision (managers only). */
 export function usePurchaseOrderList(params: PurchaseOrderListParams) {
   return useQuery({
-    queryKey: ['purchase-orders', 'list', params],
+    queryKey: stableListKey(['purchase-orders', 'list'], params),
     queryFn: () => purchaseOrdersApi.list(params).then((r) => r.data),
     placeholderData: keepPreviousData,
   })

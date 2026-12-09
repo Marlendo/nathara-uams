@@ -17,6 +17,7 @@ export function LoginPage() {
   const { t } = useTranslation()
   const [searchParams] = useSearchParams()
   const next = safeNext(searchParams.get('next'))
+  const ssoError = searchParams.get('error')
   const { data: branding } = useBranding()
 
   return (
@@ -38,6 +39,12 @@ export function LoginPage() {
             {customText(branding?.login_subtitle, SERVER_DEFAULT_SUBTITLE) ?? t('auth.login.subtitle')}
           </p>
         </div>
+
+        {ssoError && (
+          <div role="alert" className="mb-4 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:border-red-700 dark:bg-red-950/30 dark:text-red-200">
+            {t('auth.login.sso_failed')}
+          </div>
+        )}
 
         <div className="rounded-lg border border-gray-200 bg-white p-8 shadow-sm dark:border-gray-700 dark:bg-gray-800">
           <Button className="w-full" onClick={() => goToSsoLogin(next)}>

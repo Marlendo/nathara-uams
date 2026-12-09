@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import type { AxiosError } from 'axios'
 import { toast } from 'sonner'
 import { assetsApi } from '@/api'
+import { stableListKey } from '@/hooks/useListSearch'
 import type { Asset } from '@/types'
 import type { LabelFilters } from '@/types/scanning'
 import { t } from '@/i18n'
@@ -10,7 +11,7 @@ export const ASSETS_KEY = ['assets'] as const
 
 export function useAssets(params?: Record<string, unknown>) {
   return useQuery({
-    queryKey: [...ASSETS_KEY, params],
+    queryKey: stableListKey(ASSETS_KEY, params),
     queryFn: () => assetsApi.list(params).then((r) => r.data),
   })
 }

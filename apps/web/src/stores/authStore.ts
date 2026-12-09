@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { clearApiCache } from '@/lib/apiCache'
@@ -13,6 +14,7 @@ interface AuthState {
 
 // Sesi = cookie httpOnly "uams-sso" (JS tidak baca). Store ini hanya cache
 // profil untuk guard tampilan; BUKAN token. Kebenaran = /sso/me per request.
+/** Otoritas = cookie httpOnly + /sso/me; store hanya cache profil pasca-hidrasi. */
 export const useAuthStore = create<AuthState>()(
   persist(
     (set, get) => ({
@@ -39,3 +41,16 @@ export const useAuthStore = create<AuthState>()(
     },
   ),
 )
+
+/** Tunggu persist selesai sebelum memutuskan arah navigasi (anti-bounce/loop). */
+export function useAuthHydrated() {
+  const [hydrated, setHydrated] = useState(() => useAuthStore.persist.hasHydrated())
+  useEffect(() => {
+    if (useAuthStore.persist.hasHydrated()) {
+      setHydrated(true)
+      return
+    }
+    return useAuthStore.persist.onFinishHydration(() => setHydrated(true))
+  }, [])
+  return hydrated
+}

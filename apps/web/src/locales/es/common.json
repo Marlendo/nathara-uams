@@ -6,6 +6,7 @@
     "use_company": "Usar el idioma de la empresa ({{name}})"
   },
   "common": {
+    "rate_limited": "Terlalu sering. Coba lagi.",
     "actions": {
       "save": "Guardar",
       "saving": "Guardando…",

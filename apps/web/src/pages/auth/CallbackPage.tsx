@@ -8,7 +8,8 @@ import { useAuthStore } from '@/stores/authStore'
  * /auth/callback — NOL input. Terima ?code&state dari IdP lalu tukar di BFF
  * lewat {code, state}. Refresh token TIDAK pernah masuk browser; query dibuang
  * dengan navigate(replace). Nilai code/state TIDAK dicatat/log/tampilkan.
- * Modul-2 mengganti penukar di server; gagal = fail-closed jujur, bukan loop.
+ * Penukaran di BFF via EDGE sso-token; gagal = fail-closed jujur, bukan loop.
+ * 401 -> /login?error=sso_failed, 403 -> /403 (konsisten dengan interceptor).
  */
 export function CallbackPage() {
   const [params] = useSearchParams()
@@ -44,7 +45,12 @@ export function CallbackPage() {
       })
       .catch((err: { response?: { status?: number } }) => {
         if (cancelled) return
-        navigate(err?.response?.status === 403 ? '/403' : '/login?error=sso_exchange_failed', { replace: true })
+        const status = err?.response?.status
+        if (status === 403) {
+          navigate('/403', { replace: true })
+          return
+        }
+        navigate(status === 401 ? '/login?error=sso_failed' : '/login?error=sso_exchange_failed', { replace: true })
       })
 
     return () => { cancelled = true }

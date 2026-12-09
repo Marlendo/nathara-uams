@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/Button'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useWorkOrders } from '@/hooks/useWorkOrders'
 import { useAuthStore } from '@/stores/authStore'
+import { rateLimitInfo, useListSearch } from '@/hooks/useListSearch'
+import { ListFetchError } from '@/components/ui/ListFetchError'
 import { WorkOrderFilters, type WorkOrderFilterState } from '@/components/work-orders/WorkOrderFilters'
 import { WorkOrderKanbanBoard } from '@/components/work-orders/WorkOrderKanbanBoard'
 import { WorkOrderCalendarView } from '@/components/work-orders/WorkOrderCalendarView'
@@ -102,11 +104,12 @@ export function WorkOrdersListPage() {
   })
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
   const [page, setPage] = useState(1)
+  const listSearch = useListSearch()
   const PER_PAGE = 25
 
   const queryParams = useMemo(() => {
     const p: Record<string, unknown> = {}
-    if (filters.search) p.search = filters.search
+    if (listSearch.applied) p.search = listSearch.applied
     if (filters.statuses.length) p.status = filters.statuses.join(',')
     if (filters.priorities.length) p.priority = filters.priorities.join(',')
     if (tab === 'overdue' || filters.overdue_only) p.overdue = true
@@ -115,14 +118,15 @@ export function WorkOrdersListPage() {
     if (tab === 'pending_verify') p.status = 'completed'
     if (tab === 'needs_approval') p.needs_approval = true
     return p
-  }, [filters, tab])
+  }, [filters.statuses, filters.priorities, filters.overdue_only, listSearch.applied, tab])
 
-  const { data, isLoading } = useWorkOrders(queryParams)
+  const { data, isLoading, isError, error, refetch } = useWorkOrders(queryParams)
+  const rateLimit = rateLimitInfo(error)
   const workOrders = data?.work_orders ?? []
 
   const filtered = useMemo(
-    () => filterWorkOrders(workOrders, filters, tab, user?.id),
-    [workOrders, filters, tab, user?.id],
+    () => filterWorkOrders(workOrders, { ...filters, search: listSearch.applied }, tab, user?.id),
+    [workOrders, filters, listSearch.applied, tab, user?.id],
   )
 
   const paginated = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE)
@@ -188,7 +192,10 @@ export function WorkOrdersListPage() {
       <WorkOrderStats stats={stats} />
 
       {/* Filters */}
-      <div className="sticky top-16 z-10 rounded-lg border border-gray-200 bg-white p-3 shadow-sm dark:border-gray-700 dark:bg-gray-900">
+      <div
+        className="sticky top-16 z-10 rounded-lg border border-gray-200 bg-white p-3 shadow-sm dark:border-gray-700 dark:bg-gray-900"
+        onKeyDown={(event) => { if (event.key === 'Enter') { listSearch.submit(filters.search); setPage(1) } }}
+      >
         <WorkOrderFilters
           filters={filters}
           onChange={(f) => {
@@ -197,7 +204,14 @@ export function WorkOrdersListPage() {
           }}
           showAssigneeFilter={isManager}
         />
+        <div className="mt-2 flex justify-end">
+          <Button size="sm" onClick={() => { listSearch.submit(filters.search); setPage(1) }}>{t('common.actions.search')}</Button>
+        </div>
       </div>
+
+      {isError && rateLimit.limited && (
+        <ListFetchError retryAfter={rateLimit.retryAfter} onRetry={() => refetch()} />
+      )}
 
       {/* Tabs + View toggle */}
       <div className="flex items-center justify-between gap-2">
