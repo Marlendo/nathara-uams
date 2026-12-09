@@ -20,13 +20,15 @@ x-api-env: &api-env
   # SSO pusat Nathara (satu-satunya jalan masuk; kosong = fail-closed 503).
   SUPABASE_JWKS_URL:      ${SUPABASE_JWKS_URL:?Set SUPABASE_JWKS_URL (JWKS prod resmi)}
   SUPABASE_JWT_ISS:       ${SUPABASE_JWT_ISS:?Set SUPABASE_JWT_ISS (iss exact)}
-  # URL tukar-code exact dari PM Production (app menambahkan ?grant_type=pkce).
+  # URL tukar-code = EDGE RESMI POST https://api.nathara.ac.id/functions/v1/sso-token
+  # (nama env KEEP; DILARANG GoTrue auth/v1/token / ?grant_type=pkce).
   # Kosong = fail-closed 503 SSO_TOKEN_NOT_CONFIGURED; JANGAN hardcode/tebak.
   SSO_TOKEN_URL:          ${SSO_TOKEN_URL:-}
-  # AUD DICABUT FINAL — JANGAN isi/minta variabel aud lama.
+  # AUD DICABUT FINAL — JANGAN isi/minta variabel aud lama. Authorize TANPA scope.
   SUPABASE_ANON_KEY:      ${SUPABASE_ANON_KEY:-}
-  UAMS_APP_SECRET:        ${UAMS_APP_SECRET:?Set UAMS_APP_SECRET 32+ char untuk cookie sesi uams-sso}
+  UAMS_APP_SECRET:        ${UAMS_APP_SECRET:?Set UAMS_APP_SECRET 32+ char untuk cookie sesi/flow/claim}
   SSO_LOGIN_URL:          ${SSO_LOGIN_URL:-https://sso.nathara.ac.id}
+  SSO_CLAIM_TTL_S:        ${SSO_CLAIM_TTL_S:-60}
   # R2 PROD (tanpa nilai asli di repo; wiring file-to-file dari APPS_R2_* sentral).
   R2_ENDPOINT:            ${R2_ENDPOINT:-}
   R2_ACCESS_KEY_ID:       ${R2_ACCESS_KEY_ID:-}

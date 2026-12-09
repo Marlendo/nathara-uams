@@ -78,6 +78,10 @@ module Api
                               :unauthorized, code: "SSO_UNAUTHORIZED")
         end
 
+        # claimState 60 dtk (B-SIMRS-a): klaim yang ADA wajib valid & sub cocok.
+        # Cookie absen = sesi lama/pasca-60 dtk -> guard sesi normal tetap jalan.
+        return render_error("Klaim SSO tidak valid", :unauthorized, code: "SSO_STATE") if claim_rejected?(session)
+
         Current.api_key_name = nil
         @current_user = user
         @current_scope = session[:data]["scope"].to_s
@@ -96,7 +100,8 @@ module Api
 
         return if user.role == "admin" && @current_scope == SsoConfig::APP_SCOPE
 
-        Rails.logger.warn("[SSO] sso.login.denied user=#{user.id} email=#{user.email} role=#{user.role} scope=#{@current_scope}")
+        Rails.logger.warn("sso-auth-reject reason=forbidden user_present=true " \
+                          "role_admin=#{user.role == 'admin'} scope_uams=#{@current_scope == SsoConfig::APP_SCOPE}")
         begin
           ActivityLogService.log(action: "sso.login.denied", resource: user, user: user,
                                  metadata: { role: user.role, scope: @current_scope })
@@ -113,6 +118,15 @@ module Api
         ::Sso::Session.read(cookies)
       rescue ::Sso::Session::NotConfigured
         nil
+      end
+
+      # claimState (B-SIMRS-a): klaim rusak/kedaluwarsa/sub beda -> 401 SSO_STATE.
+      def claim_rejected?(session)
+        return false if ::Sso::Claim.accepts?(cookies, sub: session[:data]["sub"].to_s)
+
+        ::Sso::Claim.clear(cookies)
+        Rails.logger.warn("sso-auth-reject reason=state claim_present=true claim_valid=false")
+        true
       end
 
       def sso_user(session)

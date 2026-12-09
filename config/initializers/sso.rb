@@ -1,9 +1,11 @@
 # SSO pusat Nathara — satu-satunya jalan masuk user (PKCE berkonteks S256).
 #
 # /login app = SATU tombol -> initiate 302 berkonteks ke IdP
-# (client_id + redirect_uri + scope + state + code_challenge S256), cookie flow
-# "uams-sso-flow" httpOnly 10 mnt sekali-pakai. Callback /auth/callback menukar
-# ?code&state di BFF (modul-2), validasi JWT RS256 via JWKS resmi, lalu sesi app.
+# (client_id + redirect_uri + state + code_challenge S256, TANPA scope —
+# AUTHORIZE_SCOPE dikosongkan), cookie flow "uams-sso-flow" httpOnly 10 mnt
+# sekali-pakai (3x Max-Age=600). Callback /auth/callback menukar ?code&state di
+# BFF via EDGE RESMI .../functions/v1/sso-token (DILARANG GoTrue), validasi JWT
+# RS256 via JWKS resmi, lalu sesi app + claimState 60 dtk.
 #
 # SEMUA nilai env-driven (SOP §7). Kontrak JWT (iss + role/scope exact + exp) =
 # SSOT PM Production. AUD TIDAK dibaca/dicek/diminta (keputusan human FINAL).
@@ -25,9 +27,18 @@ module SsoConfig
   # cek/ubah env prod. PKCE S256 via stdlib (OpenSSL/SecureRandom), NOL dep baru.
   CLIENT_ID = "uams".freeze
   REDIRECT_URI = "https://uams.nathara.ac.id/auth/callback".freeze
-  AUTHORIZE_SCOPE = "openid profile email".freeze
+  POST_LOGOUT_URI = "https://uams.nathara.ac.id/".freeze
+  # Scope authorize DIKOSONGKAN (B-SC-1): parameter `scope` dihilangkan bila kosong
+  # — JANGAN kirim `scope=` kosong. Guard membaca klaim JWT, bukan param authorize.
+  AUTHORIZE_SCOPE = "".freeze
   FLOW_COOKIE = "uams-sso-flow".freeze
-  FLOW_TTL = 600 # detik, cookie flow sekali-pakai
+  FLOW_TTL = 600 # detik, cookie flow sekali-pakai (di-set ulang 3x)
+  CLAIM_COOKIE = "uams-sso-claim".freeze # claimState B-SIMRS-a, signed httpOnly 60 dtk
+  CLAIM_TTL = begin
+    Integer(ENV.fetch("SSO_CLAIM_TTL_S", "60"))
+  rescue ArgumentError, TypeError
+    60
+  end.clamp(1, 300)
 
   # Umur sesi aplikasi: 12 jam, sliding maksimal 24 jam (tunable via env).
   SESSION_TTL = (ENV.fetch("SSO_SESSION_TTL_S", "43200").to_i rescue 43200)
@@ -35,8 +46,9 @@ module SsoConfig
 
   def self.jwks_url = ENV["SUPABASE_JWKS_URL"].to_s.strip.presence
   def self.jwt_iss = ENV["SUPABASE_JWT_ISS"].to_s.strip.presence
-  # URL tukar-code exact = [BUTUH-PM-PROD] via file VPS. App menambahkan
-  # ?grant_type=pkce. DEV DILARANG hardcode/tebak endpoint; kosong = fail-closed.
+  # URL tukar-code = EDGE RESMI `POST https://api.nathara.ac.id/functions/v1/sso-token`
+  # (nama env KEEP SSO_TOKEN_URL, nilai via file VPS 600). GoTrue `auth/v1/token`
+  # / `?grant_type=pkce` DILARANG total. Kosong = fail-closed 503.
   def self.token_url = ENV["SSO_TOKEN_URL"].to_s.strip.presence
   # anon/publishable key prod via file VPS 600 (kustodi DevOps). service_role DILARANG.
   def self.anon_key = ENV["SUPABASE_ANON_KEY"].to_s.strip.presence

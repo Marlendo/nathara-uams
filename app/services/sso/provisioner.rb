@@ -39,7 +39,7 @@ module Sso
       # Akun baru: default-deny kecuali guard terpenuhi. Audit via log terstruktur
       # (belum ada org/user untuk ActivityLog).
       unless role == "admin" && scope == SsoConfig::APP_SCOPE
-        Rails.logger.warn("[SSO] sso.login.denied sub=#{sub} email=#{email} role=#{role} scope=#{scope}")
+        Rails.logger.warn("sso-auth-reject reason=forbidden sub_present=#{sub.present?} role_admin=#{role == 'admin'}")
         raise Denied, "akun SSO tidak memiliki akses UAMS"
       end
 

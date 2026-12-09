@@ -6,9 +6,11 @@ Rails.application.routes.draw do
 
   # ── SSO pusat Nathara (PKCE berkonteks S256): satu-satunya jalan masuk user ──
   # Devise/sessions/registrations/password/2FA/direktori DIMATIKAN TOTAL.
-  # GET sso/login -> 302 berkonteks ke /login IdP (client_id/redirect_uri/scope/
-  #   state/code_challenge S256) + cookie flow "uams-sso-flow" 10 mnt sekali-pakai
-  # POST sso/session -> penukar-code BFF {code,state} -> provision -> cookie "uams-sso"
+  # GET sso/login -> 302 berkonteks ke /login IdP (client_id/redirect_uri/
+  #   state/code_challenge S256, TANPA scope) + cookie flow "uams-sso-flow"
+  #   (3x Max-Age=600, sekali-pakai)
+  # POST sso/session -> penukar-code BFF {code,state} via EDGE sso-token
+  #   -> provision -> cookie "uams-sso" + "uams-sso-claim" 60 dtk
   namespace :api do
     namespace :v1 do
       namespace :sso do

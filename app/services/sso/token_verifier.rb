@@ -12,17 +12,27 @@ module Sso
     CACHE_KEY = "sso:jwks_keys_v1".freeze
 
     class NotConfigured < StandardError; end
-    class InvalidToken < StandardError; end
+
+    # reason dipakai controller untuk log `sso-auth-reject reason=...` tanpa
+    # menyertakan nilai token/kid/email (B-SIMRS-c).
+    class InvalidToken < StandardError
+      attr_reader :reason
+
+      def initialize(message, reason: nil)
+        @reason = reason
+        super(message)
+      end
+    end
 
     def self.verify!(token)
       raise NotConfigured, "SSO belum dikonfigurasi (#{SsoConfig.missing_vars.join(', ')} kosong)" unless SsoConfig.configured?
-      raise InvalidToken, "token kosong" if token.to_s.strip.empty?
+      raise InvalidToken.new("token kosong", reason: "token-missing") if token.to_s.strip.empty?
 
       keys = jwks_keys
       _payload, header = JWT.decode(token, nil, false)
       kid = header["kid"].to_s
       jwk_data = keys[kid]
-      raise InvalidToken, "kunci #{kid.present? ? kid : '(tanpa kid)'} tidak dikenal" if jwk_data.nil?
+      raise InvalidToken.new("kunci tidak dikenal", reason: "kid") if jwk_data.nil?
 
       payload, = JWT.decode(
         token,
@@ -37,11 +47,11 @@ module Sso
       )
       payload
     rescue JWT::ExpiredSignature
-      raise InvalidToken, "token kedaluwarsa"
+      raise InvalidToken.new("token kedaluwarsa", reason: "expired")
     rescue JWT::InvalidIssuerError
-      raise InvalidToken, "iss tidak cocok"
+      raise InvalidToken.new("iss tidak cocok", reason: "issuer")
     rescue JWT::DecodeError => e
-      raise InvalidToken, "token tidak valid (#{e.class})"
+      raise InvalidToken.new("token tidak valid", reason: "token-#{e.class.name.demodulize.underscore}")
     end
 
     # kid -> JWK hash, di-cache TTL SsoConfig.jwks_ttl_s. QA assert: fetch JWKS <=1x/10 mnt steady-state.
@@ -58,13 +68,13 @@ module Sso
                                                        open_timeout: 5, read_timeout: 5) do |http|
         http.get(uri.request_uri, "Accept" => "application/json")
       end
-      raise InvalidToken, "JWKS menjawab #{response.code}" unless response.is_a?(Net::HTTPSuccess)
+      raise InvalidToken.new("JWKS menjawab", reason: "jwks-fetch-fail") unless response.is_a?(Net::HTTPSuccess)
 
       JSON.parse(response.body)
     rescue JSON::ParserError
-      raise InvalidToken, "JWKS bukan JSON"
-    rescue SocketError, Net::OpenTimeout, Net::ReadTimeout, Errno::ECONNREFUSED => e
-      raise InvalidToken, "JWKS tidak terjangkau (#{e.class})"
+      raise InvalidToken.new("JWKS bukan JSON", reason: "jwks-fetch-fail")
+    rescue SocketError, Net::OpenTimeout, Net::ReadTimeout, Errno::ECONNREFUSED
+      raise InvalidToken.new("JWKS tidak terjangkau", reason: "jwks-fetch-fail")
     end
     private_class_method :fetch_jwks!
   end

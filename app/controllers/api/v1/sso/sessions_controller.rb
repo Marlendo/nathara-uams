@@ -9,11 +9,13 @@ module Api
       # Satu-satunya jalan masuk user: SSO pusat Nathara (PKCE berkonteks S256).
       #
       # - GET  /api/v1/sso/login   -> 302 BERKONTEKS ke /login IdP: client_id,
-      #     redirect_uri, scope, state, code_challenge S256 + cookie flow sekali-pakai
-      # - POST /api/v1/sso/session -> penukar-code BFF {code,state}: state cookie,
-      #     tukar grant_type=pkce (anon key server-side), JWT JWKS, guard, sesi app
-      # - GET  /api/v1/sso/me      -> sesi saat ini (401 bila tanpa/tak valid sesi)
-      # - DELETE /api/v1/sso/logout -> hapus sesi app (+ URL logout IdP untuk FE)
+      #     redirect_uri, state, code_challenge S256 (TANPA scope) + cookie flow
+      #     sekali-pakai (3x Max-Age=600)
+      # - POST /api/v1/sso/session -> penukar-code BFF {code,state}: state cookie
+      #     di-consume, tukar via EDGE sso-token (anon key server-side), JWT JWKS,
+      #     guard, sesi app + claimState 60 dtk
+      # - GET  /api/v1/sso/me      -> sesi saat ini (401 bila tanpa/tak valid sesi/klaim)
+      # - DELETE /api/v1/sso/logout -> hapus sesi/klaim/flow (+ URL logout IdP untuk FE)
       #
       # Validasi JWT = iss exact + role/scope exact + exp/skew, TANPA aud.
       # Kontrak env-driven; kosong = fail-closed 503.
@@ -45,7 +47,8 @@ module Api
             "state" => state,
             "code_challenge" => challenge,
             "code_challenge_method" => "S256"
-          }.map { |key, value| "#{ERB::Util.url_encode(key)}=#{ERB::Util.url_encode(value)}" }.join("&")
+          }.reject { |_key, value| value.nil? || value.to_s.empty? } # B-SC-1: JANGAN kirim scope= kosong
+            .map { |key, value| "#{ERB::Util.url_encode(key)}=#{ERB::Util.url_encode(value)}" }.join("&")
 
           # Audit tanpa nilai sensitif: TIDAK pernah log state/verifier/challenge.
           Rails.logger.info(
@@ -73,6 +76,8 @@ module Api
 
           exchanged = exchange_code!(code, flow["verifier"].to_s)
           return if exchanged.nil?
+
+          ::Sso::Flow.reissue(cookies, flow) # cookie flow ke-2 / 3 (B-CK-1)
           payload = verify_access_token!(exchanged[:access_token])
           return if payload.nil?
           return if sub_mismatch?(exchanged[:sub], payload["sub"])
@@ -90,6 +95,13 @@ module Api
           user = session_user(session)
           return render_error("Akun tidak aktif", :forbidden, code: "SSO_ACCOUNT_INACTIVE") if user.nil?
 
+          # claimState 60 dtk (B-SIMRS-a): klaim yang ADA wajib valid & sub cocok.
+          unless ::Sso::Claim.accepts?(cookies, sub: session[:data]["sub"].to_s)
+            ::Sso::Claim.clear(cookies)
+            Rails.logger.warn(reject_log("state claim_present=true claim_valid=false"))
+            return render_error("Klaim SSO tidak valid", :unauthorized, code: "SSO_STATE")
+          end
+
           render json: {
             success: true,
             data: { id: user.id, email: user.email, role: user.role,
@@ -99,10 +111,16 @@ module Api
 
         # DELETE /api/v1/sso/logout
         def destroy
-          ::Sso::Session.clear(cookies) if SsoConfig.session_configured?
+          if SsoConfig.session_configured?
+            ::Sso::Session.clear(cookies)
+            ::Sso::Claim.clear(cookies)
+            ::Sso::Flow.clear(cookies)
+          end
+          logout_params = { client_id: SsoConfig::CLIENT_ID,
+                            post_logout_redirect_uri: SsoConfig::POST_LOGOUT_URI }
           render json: {
             success: true,
-            data: { logout_url: "#{SsoConfig.login_base_url}/logout" }
+            data: { logout_url: "#{SsoConfig.login_base_url}/logout?#{logout_params.to_query}" }
           }, status: :ok
         end
 
@@ -135,7 +153,9 @@ module Api
         end
 
         def issue_session!(result, flow)
-          ::Sso::Session.issue(cookies, result.user)
+          session = ::Sso::Session.issue(cookies, result.user)
+          ::Sso::Claim.issue(cookies, sub: session["sub"].to_s) # claimState 60 dtk (B-SIMRS-a)
+          ::Sso::Flow.reissue(cookies, flow)                     # cookie flow ke-3 / 3 (B-CK-1)
           render json: {
             success: true,
             data: { id: result.user.id, email: result.user.email, role: result.user.role,
@@ -150,7 +170,7 @@ module Api
           return flow if flow && ActiveSupport::SecurityUtils.secure_compare(flow["state"].to_s, state)
 
           ::Sso::Flow.clear(cookies)
-          Rails.logger.warn("[SSO] state ditolak code_present=#{code.present?} state_match=false")
+          Rails.logger.warn(reject_log("state state_match=false code_present=#{code.present?}"))
           render_error("State SSO tidak cocok", :unauthorized, code: "SSO_STATE")
           nil
         end
@@ -162,7 +182,7 @@ module Api
           nil
         rescue ::Sso::CodeExchanger::ExchangeFailed => e
           # Hanya status + boolean: code/verifier/token TIDAK pernah di-log.
-          Rails.logger.warn("[SSO] tukar-code gagal http_status=#{e.status || 'n/a'} code_present=#{code.present?}")
+          Rails.logger.warn(reject_log("exchange http_status=#{e.status || 'n/a'} code_present=#{code.present?}"))
           render_error("Penukaran kode SSO gagal", :unauthorized, code: "SSO_EXCHANGE_FAILED")
           nil
         end
@@ -173,7 +193,7 @@ module Api
           render_error(e.message, :service_unavailable, code: "SSO_NOT_CONFIGURED")
           nil
         rescue ::Sso::TokenVerifier::InvalidToken => e
-          Rails.logger.warn("[SSO] JWT tukar-code ditolak: #{e.message}")
+          Rails.logger.warn(reject_log("token reason=#{e.reason || 'token'}"))
           render_error("Login SSO tidak valid", :unauthorized, code: "SSO_INVALID_TOKEN")
           nil
         end
@@ -184,7 +204,8 @@ module Api
           right = jwt_sub.to_s.strip
           return false if left.present? && right.present? && ActiveSupport::SecurityUtils.secure_compare(left, right)
 
-          Rails.logger.warn("[SSO] sub mismatch exchange_present=#{left.present?} jwt_present=#{right.present?}")
+          reason = left.blank? || right.blank? ? "sub-missing" : "sub-mismatch"
+          Rails.logger.warn(reject_log("#{reason} exchange_sub_present=#{left.present?} jwt_sub_present=#{right.present?}"))
           render_error("Identitas SSO tidak cocok", :unauthorized, code: "SSO_SUB_MISMATCH")
           true
         end
@@ -192,14 +213,14 @@ module Api
         def provision_sso!(payload)
           ::Sso::Provisioner.call!(payload)
         rescue ::Sso::Provisioner::Denied
-          Rails.logger.warn("[SSO] sso.login.denied sub_present=#{payload['sub'].to_s.present?}")
+          Rails.logger.warn(reject_log("forbidden sub_present=#{payload['sub'].to_s.present?}"))
           render_error("Akun SSO tidak memiliki akses UAMS. Hubungi admin.", :forbidden, code: "SSO_ACCESS_DENIED")
           nil
         rescue ::Sso::Provisioner::Misconfigured => e
           render_error(e.message, :service_unavailable, code: "SSO_MISCONFIGURED")
           nil
-        rescue ActiveRecord::RecordInvalid => e
-          Rails.logger.warn("[SSO] provision gagal: #{e.record.errors.full_messages.join(', ')}")
+        rescue ActiveRecord::RecordInvalid
+          Rails.logger.warn(reject_log("provision-failed validation=true"))
           render_error("Provision akun gagal", :unprocessable_entity, code: "SSO_PROVISION_FAILED")
           nil
         end
@@ -217,6 +238,12 @@ module Api
           return nil if user.nil? || !user.active?
 
           user
+        end
+
+        # Label tunggal untuk semua penolakan auth (B-SIMRS-c): HANYA reason +
+        # boolean/status. TANPA token/code/verifier/key/email/sub di log.
+        def reject_log(reason)
+          "sso-auth-reject reason=#{reason}"
         end
 
         def render_error(message, status, code: "ERROR")
