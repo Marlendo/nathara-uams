@@ -5,6 +5,8 @@ import { Skeleton } from '@/components/ui/Skeleton'
 import { useSitesReport } from '@/hooks/useSites'
 import { useReportStore } from '@/stores/reportStore'
 import { formatDate, formatMoney } from '@/lib/localeFormat'
+import { rateLimitInfo } from '@/hooks/useListSearch'
+import { ListFetchError } from '@/components/ui/ListFetchError'
 import { formatHours, formatPercent } from '@/utils/chartUtils'
 import type { SiteRow } from '@/api/sites'
 
@@ -32,7 +34,8 @@ export function SitesReportPage() {
   const { t } = useTranslation()
   const { getParams, dateFrom, dateTo } = useReportStore()
   const { from, to } = getParams() as { from: string; to: string }
-  const { data, isLoading, isError } = useSitesReport({ from, to })
+  const { data, isLoading, isError, error, refetch } = useSitesReport({ from, to })
+  const rateLimit = rateLimitInfo(error)
   const range = `${formatDate(dateFrom)} – ${formatDate(dateTo)}`
   const columns = ['site', 'assets', 'open', 'overdue', 'finished', 'cost', 'availability', 'downtime', 'failures', 'people']
 
@@ -40,7 +43,11 @@ export function SitesReportPage() {
     <div className="space-y-5">
       <PageHeader title={t('sites.report.title')} description={`${t('sites.report.description')} · ${range}`} />
       {isLoading && <Skeleton className="h-48 w-full" />}
-      {isError && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{t('sites.report.load_failed')}</p>}
+      {isError && (rateLimit.limited ? (
+        <ListFetchError retryAfter={rateLimit.retryAfter} onRetry={() => refetch()} />
+      ) : (
+        <p role="alert" className="text-sm text-red-600 dark:text-red-400">{t('sites.report.load_failed')}</p>
+      ))}
       {data && (
         <Card>
           <CardContent className="overflow-x-auto p-0">

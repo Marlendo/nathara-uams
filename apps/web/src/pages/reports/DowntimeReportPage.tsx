@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { stableListKey, rateLimitInfo } from '@/hooks/useListSearch'
+import { ListFetchError } from '@/components/ui/ListFetchError'
 import { SlidersHorizontal } from 'lucide-react'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Button } from '@/components/ui/Button'
@@ -25,14 +27,19 @@ export function DowntimeReportPage() {
   const { exporting, exportReport } = useReportExport()
   const dateRange = `${formatDate(dateFrom)} – ${formatDate(dateTo)}`
 
-  const { data, isLoading } = useQuery({
-    queryKey: ['reports', 'assets_downtime', params],
+  const { data, isLoading, isError, error, refetch } = useQuery({
+    queryKey: stableListKey(['reports', 'assets_downtime'], params),
     queryFn: () => reportsApi.assets.downtime(params).then((r) => r.data),
   })
   const summary = data?.summary
 
+  const rateLimit = rateLimitInfo(error)
+
   return (
     <div className="space-y-5">
+      {isError && rateLimit.limited && (
+        <ListFetchError retryAfter={rateLimit.retryAfter} onRetry={() => refetch()} />
+      )}
       <PrintHeader reportTitle="Downtime Report" dateRange={dateRange} />
       <div className="flex items-start justify-between print:hidden">
         <PageHeader title="Downtime" description={dateRange} />

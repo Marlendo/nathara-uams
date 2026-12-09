@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { sitesApi, type SiteInput } from '@/api/sites'
+import { stableListKey } from '@/hooks/useListSearch'
 import { apiErrorMessage } from '@/lib/apiError'
 import { t } from '@/i18n'
 
@@ -55,5 +56,5 @@ export function useSetSitePeople() {
 
 /** The sites side by side. */
 export function useSitesReport(params: { from?: string; to?: string }) {
-  return useQuery({ queryKey: ['reports', 'sites', params], queryFn: () => sitesApi.report(params).then((r) => r.data.data) })
+  return useQuery({ queryKey: stableListKey(['reports', 'sites'], params), queryFn: () => sitesApi.report(params).then((r) => r.data.data) })
 }

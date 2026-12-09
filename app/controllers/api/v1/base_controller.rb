@@ -62,9 +62,11 @@ module Api
 
       # ── SSO guard ─────────────────────────────────────────────────────────
       # Satu-satunya gerbang akses: sesi aplikasi dari SSO pusat.
-      # Guard kanonis (exact-match, case-sensitive, default-deny):
-      #   role == 'admin' AND scope == 'UAMS'
-      # Selain itu -> 403 jelas + audit. Tanpa/tak-valid sesi -> 401.
+      # Guard kanonis (exact-match, case-sensitive, default-deny, PM §5):
+      #   role == 'admin' AND Array.isArray(scopes) AND scopes.include('UAMS')
+      #   AND client binding == CLIENT_ID (sub lintas-client DITOLAK)
+      # aud TIDAK menggagalkan guard (D-1 TANPA-AUD). Selain itu -> 403 + audit.
+      # Tanpa/tak-valid sesi -> 401.
       def authenticate_sso!
         unless SsoConfig.session_configured?
           return render_error("SSO belum dikonfigurasi", :service_unavailable, code: "SSO_NOT_CONFIGURED")
@@ -84,10 +86,13 @@ module Api
 
         Current.api_key_name = nil
         @current_user = user
-        @current_scope = session[:data]["scope"].to_s
+        session_data = session[:data]
+        scopes = session_data["scopes"]
+        client = session_data["client"].to_s
+        @current_scope = session_data["scope"].to_s
 
         # Re-check mapping lokal per-TTL (single source = tabel users; edit
-        # admin berlaku tanpa login ulang).
+        # admin berlaku tanpa login ulang). Sliding TIDAK menggeser iat/hard_exp.
         if session[:recheck]
           fresh = User.find_by(id: user.id)
           if fresh.nil? || !fresh.active?
@@ -95,16 +100,19 @@ module Api
             return render_error("Akun tidak aktif", :forbidden, code: "SSO_ACCOUNT_INACTIVE")
           end
           @current_user = user = fresh
-          ::Sso::Session.issue(cookies, user, scope: @current_scope.presence || SsoConfig::APP_SCOPE)
+          ::Sso::Session.issue(cookies, user, scope: @current_scope, scopes: scopes, client: client,
+                                          issued_at: session_data["iat"].to_i)
         end
 
-        return if user.role == "admin" && @current_scope == SsoConfig::APP_SCOPE
+        scope_uams = scopes.is_a?(Array) && scopes.include?(SsoConfig::APP_SCOPE)
+        client_bound = client == SsoConfig::CLIENT_ID
+        return if user.role == "admin" && scope_uams && client_bound
 
         Rails.logger.warn("sso-auth-reject reason=forbidden user_present=true " \
-                          "role_admin=#{user.role == 'admin'} scope_uams=#{@current_scope == SsoConfig::APP_SCOPE}")
+                          "role_admin=#{user.role == 'admin'} scope_uams=#{scope_uams} client_bound=#{client_bound}")
         begin
           ActivityLogService.log(action: "sso.login.denied", resource: user, user: user,
-                                 metadata: { role: user.role, scope: @current_scope })
+                                 metadata: { role: user.role, scope: @current_scope, client_bound: client_bound })
         rescue StandardError
           nil
         end

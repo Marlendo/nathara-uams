@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { stableListKey, rateLimitInfo } from '@/hooks/useListSearch'
+import { ListFetchError } from '@/components/ui/ListFetchError'
 import { SlidersHorizontal } from 'lucide-react'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Button } from '@/components/ui/Button'
@@ -24,23 +26,28 @@ export function CostAnalysisPage() {
   const { exporting, exportReport } = useReportExport()
   const dateRange = `${formatDate(dateFrom)} – ${formatDate(dateTo)}`
 
-  const { data: s, isLoading, isError } = useQuery({
-    queryKey: ['reports', 'costs_summary', params],
+  const { data: s, isLoading, isError, error, refetch } = useQuery({
+    queryKey: stableListKey(['reports', 'costs_summary'], params),
     queryFn: () => reportsApi.costs.summary(params).then((r) => r.data),
   })
 
   const { data: a, isLoading: assetLoading, isError: assetError } = useQuery({
-    queryKey: ['reports', 'costs_by_asset', params],
+    queryKey: stableListKey(['reports', 'costs_by_asset'], params),
     queryFn: () => reportsApi.costs.byAsset(params).then((r) => r.data),
   })
 
   const { data: v, isError: vendorError } = useQuery({
-    queryKey: ['reports', 'costs_by_vendor', params],
+    queryKey: stableListKey(['reports', 'costs_by_vendor'], params),
     queryFn: () => reportsApi.costs.byVendor(params).then((r) => r.data),
   })
 
+  const rateLimit = rateLimitInfo(error)
+
   return (
     <div className="space-y-5">
+      {isError && rateLimit.limited && (
+        <ListFetchError retryAfter={rateLimit.retryAfter} onRetry={() => refetch()} />
+      )}
       <PrintHeader reportTitle="Cost Analysis Report" dateRange={dateRange} />
       <div className="flex items-start justify-between print:hidden">
         <PageHeader title="Cost Analysis" description={dateRange} />
@@ -50,7 +57,7 @@ export function CostAnalysisPage() {
         </div>
       </div>
 
-      {(isError || assetError || vendorError) && (
+      {(isError || assetError || vendorError) && !rateLimit.limited && (
         <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-700 dark:bg-red-900/20 dark:text-red-300">
           The cost figures could not be loaded, so none are shown. Try again in a moment.
         </p>

@@ -11,12 +11,15 @@ import { useDeleteSavedReport, useSavedReports, useSendSavedReportNow } from '@/
 import { applySavedReport } from '@/lib/applySavedReport'
 import { filtersSummary, PERIOD_LABELS, REPORT_PATHS, scheduleSummary } from '@/lib/savedReports'
 import { formatDateTime } from '@/lib/localeFormat'
+import { rateLimitInfo } from '@/hooks/useListSearch'
+import { ListFetchError } from '@/components/ui/ListFetchError'
 import type { SavedReport } from '@/types/savedReports'
 
 /** Every saved report of the company: open one, see when it was last emailed, send yourself a copy, change or delete it. */
 export function SavedReportsPage() {
   const navigate = useNavigate()
-  const { data, isLoading, isError, refetch } = useSavedReports()
+  const { data, isLoading, isError, error, refetch } = useSavedReports()
+  const rateLimit = rateLimitInfo(error)
   const remove = useDeleteSavedReport()
   const sendNow = useSendSavedReportNow()
   const [editing, setEditing] = useState<SavedReport | null>(null)
@@ -46,6 +49,8 @@ export function SavedReportsPage() {
 
       {isLoading ? (
         <div className="space-y-2">{Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-16 w-full" />)}</div>
+      ) : isError && rateLimit.limited ? (
+        <ListFetchError retryAfter={rateLimit.retryAfter} onRetry={() => refetch()} />
       ) : isError ? (
         <EmptyState icon={Bookmark} title="The saved reports could not be loaded" action={{ label: 'Try again', onClick: () => refetch() }} />
       ) : list.length === 0 ? (

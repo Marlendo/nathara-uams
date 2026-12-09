@@ -7,12 +7,16 @@
 # BFF via EDGE RESMI .../functions/v1/sso-token (DILARANG GoTrue), validasi JWT
 # RS256 via JWKS resmi, lalu sesi app + claimState 60 dtk.
 #
-# SEMUA nilai env-driven (SOP §7). Kontrak JWT (iss + role/scope exact + exp) =
-# SSOT PM Production. AUD TIDAK dibaca/dicek/diminta (keputusan human FINAL).
-# Kosong = fail-closed (503 jujur), DILARANG mengarang di kode.
+# SEMUA nilai env-driven (SOP §7). Kontrak JWT (iss + role + scopes exact + exp) =
+# SSOT PM Production (§5 TODO-SSO-2 FINAL). AUD TIDAK dijadikan syarat/gate:
+# hanya pembanding client binding (D-1 TANPA-AUD tetap berlaku). Kosong =
+# fail-closed (503 jujur), DILARANG mengarang di kode.
 module SsoConfig
   # Guard kanonis (exact-match, case-sensitive, default-deny):
-  #   role == 'admin' AND scope == 'UAMS'
+  #   role == 'admin' AND Array.isArray(scopes) AND scopes.include?('UAMS')
+  #   AND client binding == CLIENT_ID  (sub lintas-client DITOLAK)
+  # scopes = klaim JWT PLURAL bertipe JSON array of strings. TIDAK ADA fallback
+  # "absen -> UAMS": scope absen/bukan array = DENY.
   APP_SCOPE = "UAMS".freeze
   ALLOWED_ROLES = %w[admin].freeze
 
@@ -58,10 +62,11 @@ module SsoConfig
   def self.clock_skew_s = ENV.fetch("CLOCK_SKEW_S", "60").to_i.clamp(0, 600)
   def self.role_recheck_minutes = ENV.fetch("SSO_ROLE_RECHECK_MINUTES", "10").to_i.clamp(1, 120)
 
-  # Nama klaim peran/scope di JWT prod (SSOT PM Production; default pola umum Supabase).
-  # Mendukung path bertitik, mis. "app_metadata.role".
+  # Nama klaim peran/scope di JWT prod (SSOT PM Production §5 TODO-SSO-2 FINAL).
+  # Kunci FINAL = "scopes" (PLURAL, top-level, array of strings); kunci "scope"
+  # (singular) TIDAK PERNAH ada di JWT. Mendukung path bertitik bila PM ubah.
   def self.role_claim = ENV.fetch("SSO_ROLE_CLAIM", "role").to_s.strip.presence || "role"
-  def self.scope_claim = ENV.fetch("SSO_SCOPE_CLAIM", "scope").to_s.strip.presence || "scope"
+  def self.scope_claim = ENV.fetch("SSO_SCOPE_CLAIM", "scopes").to_s.strip.presence || "scopes"
 
   def self.missing_vars
     %w[SUPABASE_JWKS_URL SUPABASE_JWT_ISS].select { |k| ENV[k].to_s.strip.empty? }

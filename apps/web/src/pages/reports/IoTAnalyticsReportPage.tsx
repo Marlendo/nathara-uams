@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { stableListKey, rateLimitInfo } from '@/hooks/useListSearch'
+import { ListFetchError } from '@/components/ui/ListFetchError'
 import { SlidersHorizontal } from 'lucide-react'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Button } from '@/components/ui/Button'
@@ -24,18 +26,23 @@ export function IoTAnalyticsReportPage() {
   const dateRange = `${formatDate(dateFrom)} – ${formatDate(dateTo)}`
   const { exporting, exportReport } = useReportExport()
 
-  const { data: a, isLoading } = useQuery({
-    queryKey: ['reports', 'iot_alerts', params],
+  const { data: a, isLoading, isError, error, refetch } = useQuery({
+    queryKey: stableListKey(['reports', 'iot_alerts'], params),
     queryFn: () => reportsApi.iot.alerts(params).then((r) => r.data),
   })
 
   const { data: r } = useQuery({
-    queryKey: ['reports', 'iot_rule_effectiveness', params],
+    queryKey: stableListKey(['reports', 'iot_rule_effectiveness'], params),
     queryFn: () => reportsApi.iot.ruleEffectiveness(params).then((r) => r.data),
   })
 
+  const rateLimit = rateLimitInfo(error)
+
   return (
     <div className="space-y-5">
+      {isError && rateLimit.limited && (
+        <ListFetchError retryAfter={rateLimit.retryAfter} onRetry={() => refetch()} />
+      )}
       <PrintHeader reportTitle="IoT Analytics Report" dateRange={dateRange} />
       <div className="flex items-start justify-between print:hidden">
         <PageHeader title="IoT Analytics" description={dateRange} />

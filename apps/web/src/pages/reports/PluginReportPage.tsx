@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
+import { rateLimitInfo } from '@/hooks/useListSearch'
+import { ListFetchError } from '@/components/ui/ListFetchError'
 import { useTranslation } from 'react-i18next'
 import type { AxiosError } from 'axios'
 import { ChevronLeft, Download } from 'lucide-react'
@@ -92,6 +94,7 @@ export function PluginReportPage() {
     }
   }
 
+  const rateLimit = rateLimitInfo(error)
   const failure = error as AxiosError<{ error?: { code?: string; message?: string } }> | null
   const code = failure?.response?.data?.error?.code
   const failureText =
@@ -133,7 +136,10 @@ export function PluginReportPage() {
 
       {isLoading && <Skeleton className="h-48" />}
 
-      {failure && (
+      {failure && rateLimit.limited && (
+        <ListFetchError retryAfter={rateLimit.retryAfter} onRetry={() => refetch()} />
+      )}
+      {failure && !rateLimit.limited && (
         <div className="space-y-3">
           <p role="alert" className="text-sm text-red-600 dark:text-red-400">{failureText}</p>
           {code !== 'PLUGIN_OFF' && failure.response?.status !== 404 && (

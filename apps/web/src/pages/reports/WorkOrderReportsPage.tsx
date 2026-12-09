@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { stableListKey, rateLimitInfo } from '@/hooks/useListSearch'
+import { ListFetchError } from '@/components/ui/ListFetchError'
 import { SlidersHorizontal } from 'lucide-react'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Button } from '@/components/ui/Button'
@@ -30,19 +32,19 @@ export function WorkOrderReportsPage() {
   const params = getParams()
   const dateRange = `${formatDate(dateFrom)} – ${formatDate(dateTo)}`
 
-  const { data: s, isLoading } = useQuery({
-    queryKey: ['reports', 'wo_summary', params],
+  const { data: s, isLoading, isError, error, refetch } = useQuery({
+    queryKey: stableListKey(['reports', 'wo_summary'], params),
     queryFn: () => reportsApi.workOrders.summary(params).then((r) => r.data),
   })
 
   const { data: mttr, isLoading: mttrLoading } = useQuery({
-    queryKey: ['reports', 'wo_mttr', params],
+    queryKey: stableListKey(['reports', 'wo_mttr'], params),
     queryFn: () => reportsApi.workOrders.mttr(params).then((r) => r.data),
   })
 
   const backlogParams = withoutPeriod(params)
   const { data: backlog } = useQuery({
-    queryKey: ['reports', 'wo_backlog', backlogParams],
+    queryKey: stableListKey(['reports', 'wo_backlog'], backlogParams),
     queryFn: () => reportsApi.workOrders.backlog(backlogParams).then((r) => r.data),
   })
 
@@ -54,8 +56,13 @@ export function WorkOrderReportsPage() {
     { title: 'Overdue Rate', value: formatPercent(totals?.overdue_rate ?? 0) },
   ]
 
+  const rateLimit = rateLimitInfo(error)
+
   return (
     <div className="space-y-5 print:space-y-4">
+      {isError && rateLimit.limited && (
+        <ListFetchError retryAfter={rateLimit.retryAfter} onRetry={() => refetch()} />
+      )}
       <PrintHeader reportTitle="Work Order Report" dateRange={dateRange} />
       <div className="flex items-start justify-between print:hidden">
         <PageHeader title="Work Orders" description={dateRange} />

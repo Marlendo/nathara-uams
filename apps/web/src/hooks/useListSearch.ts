@@ -2,6 +2,19 @@ import { useCallback, useEffect, useState } from 'react'
 import { isAxiosError } from 'axios'
 
 /**
+ * Anti-429 (B-SIMRS-f / SEC-0006 U-3) — cakupan:
+ * - fetch-on-submit + `useListSearch`: halaman daftar dengan pencarian server:
+ *   Assets, Work Orders, Parts, Vendors, Purchasing, Audit Log (6/6).
+ * - `stableListKey` + 429 jujur: halaman laporan yang query-nya memakai objek
+ *   `getParams()` (identity berubah tiap render) — 7 halaman laporan + Sites +
+ *   Plugin/Saved Reports.
+ * - TIDAK dipakai `useListSearch` di: halaman settings/import/portal &
+ *   IoT/PM/QRLabel yang filternya murni client-side (tanpa request per ketikan),
+ *   serta halaman tanpa kolom cari. Untuk itu retry-no-429 global di
+ *   `lib/queryClient.ts` + toast `client.ts` sudah mencukupi (SEC-0006 U-3 Low).
+ */
+
+/**
  * Kunci query yang stabil untuk halaman daftar: isi filter diurutkan dan nilai
  * kosong dibuang, sehingga identitas objek/filter yang dibuat ulang tidak
  * menciptakan cache baru (B-SIMRS-f).

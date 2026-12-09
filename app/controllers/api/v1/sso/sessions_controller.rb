@@ -17,7 +17,8 @@ module Api
       # - GET  /api/v1/sso/me      -> sesi saat ini (401 bila tanpa/tak valid sesi/klaim)
       # - DELETE /api/v1/sso/logout -> hapus sesi/klaim/flow (+ URL logout IdP untuk FE)
       #
-      # Validasi JWT = iss exact + role/scope exact + exp/skew, TANPA aud.
+      # Validasi JWT = iss exact + role/scopes exact (array) + exp/skew + client
+      # binding; aud HANYA pembanding (D-1 TANPA-AUD tetap berlaku).
       # Kontrak env-driven; kosong = fail-closed 503.
       class SessionsController < ActionController::API # rubocop:disable Metrics/ClassLength -- alur SSO (initiate + BFF + guard) sengaja satu pintu
         # API-only tanpa helper cookies bawaan; sesi app "uams-sso" butuh cookies.
@@ -153,7 +154,10 @@ module Api
         end
 
         def issue_session!(result, flow)
-          session = ::Sso::Session.issue(cookies, result.user)
+          # scope/scopes/client berasal dari provisioning terverifikasi (U-1),
+          # BUKAN hardcode. Label audit tetap sso-auth-reject + mask.
+          session = ::Sso::Session.issue(cookies, result.user,
+                                         scope: result.scope, scopes: result.scopes, client: result.client)
           ::Sso::Claim.issue(cookies, sub: session["sub"].to_s) # claimState 60 dtk (B-SIMRS-a)
           ::Sso::Flow.reissue(cookies, flow)                     # cookie flow ke-3 / 3 (B-CK-1)
           render json: {
@@ -212,8 +216,10 @@ module Api
 
         def provision_sso!(payload)
           ::Sso::Provisioner.call!(payload)
-        rescue ::Sso::Provisioner::Denied
-          Rails.logger.warn(reject_log("forbidden sub_present=#{payload['sub'].to_s.present?}"))
+        rescue ::Sso::Provisioner::Denied => e
+          # reason STATIC dari provisioner (scope-missing/not-array/client-mismatch/…)
+          # — TANPA nilai klaim/email/sub di log.
+          Rails.logger.warn(reject_log("forbidden reason=#{e.reason || 'forbidden'} sub_present=#{payload['sub'].to_s.present?}"))
           render_error("Akun SSO tidak memiliki akses UAMS. Hubungi admin.", :forbidden, code: "SSO_ACCESS_DENIED")
           nil
         rescue ::Sso::Provisioner::Misconfigured => e

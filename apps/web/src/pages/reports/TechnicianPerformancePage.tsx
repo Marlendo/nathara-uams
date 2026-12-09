@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { stableListKey, rateLimitInfo } from '@/hooks/useListSearch'
+import { ListFetchError } from '@/components/ui/ListFetchError'
 import { SlidersHorizontal } from 'lucide-react'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Button } from '@/components/ui/Button'
@@ -28,8 +30,8 @@ export function TechnicianPerformancePage() {
   const { exporting, exportReport } = useReportExport()
   const dateRange = `${formatDate(dateFrom)} – ${formatDate(dateTo)}`
 
-  const { data: techData, isLoading } = useQuery({
-    queryKey: ['reports', 'technician_performance', params],
+  const { data: techData, isLoading, isError, error, refetch } = useQuery({
+    queryKey: stableListKey(['reports', 'technician_performance'], params),
     queryFn: () => reportsApi.workOrders.technicianPerformance(params).then((r) => r.data),
   })
 
@@ -49,8 +51,13 @@ export function TechnicianPerformancePage() {
     first_fix: Math.round(tech.first_time_fix_rate),
   }))
 
+  const rateLimit = rateLimitInfo(error)
+
   return (
     <div className="space-y-5">
+      {isError && rateLimit.limited && (
+        <ListFetchError retryAfter={rateLimit.retryAfter} onRetry={() => refetch()} />
+      )}
       <PrintHeader reportTitle="Technician Performance Report" dateRange={dateRange} />
       <div className="flex items-start justify-between print:hidden">
         <PageHeader title="Technician Performance" description={dateRange} />

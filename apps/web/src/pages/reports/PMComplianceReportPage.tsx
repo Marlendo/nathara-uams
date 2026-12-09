@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { stableListKey, rateLimitInfo } from '@/hooks/useListSearch'
+import { ListFetchError } from '@/components/ui/ListFetchError'
 import { SlidersHorizontal } from 'lucide-react'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Button } from '@/components/ui/Button'
@@ -26,13 +28,13 @@ export function PMComplianceReportPage() {
   const { exporting, exportReport } = useReportExport()
   const dateRange = `${formatDate(dateFrom)} – ${formatDate(dateTo)}`
 
-  const { data: compliance, isLoading } = useQuery({
-    queryKey: ['reports', 'pm_compliance', params],
+  const { data: compliance, isLoading, isError, error, refetch } = useQuery({
+    queryKey: stableListKey(['reports', 'pm_compliance'], params),
     queryFn: () => reportsApi.pm.compliance(params).then((r) => r.data),
   })
 
   const { data: forecast, isLoading: forecastLoading } = useQuery({
-    queryKey: ['reports', 'pm_forecast', params],
+    queryKey: stableListKey(['reports', 'pm_forecast'], params),
     queryFn: () => reportsApi.pm.forecast(params).then((r) => r.data),
   })
 
@@ -67,8 +69,13 @@ export function PMComplianceReportPage() {
     }),
   )
 
+  const rateLimit = rateLimitInfo(error)
+
   return (
     <div className="space-y-5">
+      {isError && rateLimit.limited && (
+        <ListFetchError retryAfter={rateLimit.retryAfter} onRetry={() => refetch()} />
+      )}
       <PrintHeader reportTitle="PM Compliance Report" dateRange={dateRange} />
       <div className="flex items-start justify-between print:hidden">
         <PageHeader title="PM Compliance" description={dateRange} />

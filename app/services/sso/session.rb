@@ -3,8 +3,11 @@ module Sso
   #
   # - Cookie: SsoConfig::SESSION_COOKIE ("uams-sso"), signed HMAC dengan
   #   UAMS_APP_SECRET (>=32 char via file VPS). Tanpa secret = fail-closed.
-  # - Isi: {uid, sub, role, scope, iat, exp, rck} — re-validasi mapping ke DB
-  #   tiap SSO_ROLE_RECHECK_MINUTES (single source = tabel users lokal).
+  # - Isi: {uid, sub, role, scope, scopes, client, iat, hard_exp, exp, rck}.
+  #   `iat`/`hard_exp` = titik awal dan batas absolut 24 jam; TIDAK berubah
+  #   saat sliding. `exp` = sliding 12 jam, dipotong ke hard_exp.
+  # - Client binding (sub -> client_id) disimpan di cookie signed dan dicek
+  #   tiap request/re-check; sub lintas-client ditolak.
   # - Logout = hapus cookie sesi app (+ redirect logout IdP di controller).
   class Session
     class NotConfigured < StandardError; end
@@ -16,17 +19,15 @@ module Sso
       ActiveSupport::MessageVerifier.new(secret, digest: "SHA256", serializer: JSON)
     end
 
-    def self.issue(cookies, user, scope: SsoConfig::APP_SCOPE)
+    # issued_at = waktu issue AWAL (detik/Time). Diteruskan saat sliding supaya
+    # iat tidak ditimpa dan hard_exp tidak bergeser (U-2).
+    def self.issue(cookies, user, scope: SsoConfig::APP_SCOPE, scopes: nil, client: SsoConfig::CLIENT_ID, issued_at: nil)
       now = Time.current
-      data = {
-        "uid" => user.id,
-        "sub" => user.supabase_sub,
-        "role" => user.role,
-        "scope" => scope,
-        "iat" => now.to_i,
-        "exp" => (now + SsoConfig::SESSION_TTL).to_i,
-        "rck" => (now + SsoConfig.role_recheck_minutes.minutes).to_i
-      }
+      started = issued_at.nil? ? 0 : issued_at.to_i
+      started = now.to_i unless started.positive?
+      hard_exp = started + SsoConfig::SESSION_MAX
+      data = build_data(user: user, scope: scope, scopes: scopes, client: client,
+                        timing: { now: now, started: started, hard_exp: hard_exp })
       cookies[SsoConfig::SESSION_COOKIE] = {
         value: verifier.generate(data),
         httponly: true,
@@ -35,6 +36,24 @@ module Sso
         path: "/"
       }
       data
+    end
+
+    def self.build_data(user:, scope:, scopes:, client:, timing:)
+      now = timing[:now]
+      started = timing[:started]
+      hard_exp = timing[:hard_exp]
+      {
+        "uid" => user.id,
+        "sub" => user.supabase_sub,
+        "role" => user.role,
+        "scope" => scope,
+        "scopes" => scopes.is_a?(Array) ? scopes : [],
+        "client" => client,
+        "iat" => started,
+        "hard_exp" => hard_exp,
+        "exp" => [now.to_i + SsoConfig::SESSION_TTL, hard_exp].min,
+        "rck" => (now + SsoConfig.role_recheck_minutes.minutes).to_i
+      }
     end
 
     # {data:, recheck:} atau nil bila cookie tak valid/kedaluwarsa.
@@ -47,6 +66,11 @@ module Sso
 
       now = Time.current.to_i
       return nil if data["exp"].to_i <= now
+
+      # Batas absolut: cookie lama (tanpa hard_exp) memakai iat + SESSION_MAX.
+      hard_exp = data["hard_exp"].to_i
+      hard_exp = data["iat"].to_i + SsoConfig::SESSION_MAX unless hard_exp.positive?
+      return nil if now > hard_exp
       return nil if data["iat"].to_i <= 0 || (now - data["iat"].to_i) > SsoConfig::SESSION_MAX
 
       { data: data, recheck: data["rck"].to_i <= now }
@@ -57,5 +81,6 @@ module Sso
     def self.clear(cookies)
       cookies.delete(SsoConfig::SESSION_COOKIE, path: "/")
     end
+    private_class_method :build_data
   end
 end

@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { stableListKey, rateLimitInfo } from '@/hooks/useListSearch'
+import { ListFetchError } from '@/components/ui/ListFetchError'
 import { SlidersHorizontal } from 'lucide-react'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Button } from '@/components/ui/Button'
@@ -30,19 +32,19 @@ export function AssetHealthReportPage() {
   const { exporting, exportReport } = useReportExport()
   const dateRange = `${formatDate(dateFrom)} – ${formatDate(dateTo)}`
 
-  const { data: h, isLoading } = useQuery({
-    queryKey: ['reports', 'assets_health', params],
+  const { data: h, isLoading, isError, error, refetch } = useQuery({
+    queryKey: stableListKey(['reports', 'assets_health'], params),
     queryFn: () => reportsApi.assets.health(params).then((r) => r.data),
   })
 
   // The same figures as the Cost Analysis page: work finished in the period, for the Filters' assets and places.
   const { data: costSummary } = useQuery({
-    queryKey: ['reports', 'costs_summary', params],
+    queryKey: stableListKey(['reports', 'costs_summary'], params),
     queryFn: () => reportsApi.costs.summary(params).then((r) => r.data),
   })
 
   const { data: costByAsset, isLoading: costLoading } = useQuery({
-    queryKey: ['reports', 'costs_by_asset', params],
+    queryKey: stableListKey(['reports', 'costs_by_asset'], params),
     queryFn: () => reportsApi.costs.byAsset(params).then((r) => r.data),
   })
 
@@ -55,8 +57,13 @@ export function AssetHealthReportPage() {
   const averageCostPerAsset = costByAsset?.total_assets ? (costSummary?.total_cost ?? 0) / costByAsset.total_assets : 0
   const statusCounts = Object.entries(h?.by_status ?? {}).filter(([, count]) => count > 0).map(([status, count]) => ({ status, count }))
 
+  const rateLimit = rateLimitInfo(error)
+
   return (
     <div className="space-y-5">
+      {isError && rateLimit.limited && (
+        <ListFetchError retryAfter={rateLimit.retryAfter} onRetry={() => refetch()} />
+      )}
       <PrintHeader reportTitle="Asset Health Report" dateRange={dateRange} />
       <div className="flex items-start justify-between print:hidden">
         <PageHeader title="Asset Health" description={dateRange} />
