@@ -46,6 +46,7 @@ x-api-env: &api-env
 services:
   # Pintu depan: web app, dengan /api dan /cable diteruskan ke service api.
   web:
+    profiles: ["legacy-web"]
     container_name: uams-web
     build:
       context: apps/web
